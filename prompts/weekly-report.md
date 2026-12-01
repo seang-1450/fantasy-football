@@ -13,25 +13,41 @@ the data, leave it out.
 ## Output: a 2-page PDF, same layout every week
 
 **Page 1**
-- Title: `<LEAGUE NAME> — Week <N> Commissioner's Report` (bold, dark navy).
+- Title: `<league.name> — Week <week> Commissioner's Report` (bold, dark navy).
 - A one-to-two sentence italic subhead teasing the three or four best stories of the week
-  and the key matchup coming next week.
-- One section per matchup, in the order given in the data. Heading:
-  `<Winner> <score> def. <Loser> <score>`. Under it one paragraph of 4 to 6 sentences.
+  and, if the data supports it, the key matchup coming next week.
+- One section per entry in `matchups`, in order. Heading: the entry's `headline`
+  (`Winner 128.64 def. Loser 112.82`). Under it one paragraph of 4 to 6 sentences.
 - Small italic footer: stats may change if Yahoo applies stat corrections through
   `statCorrectionsThrough`.
 
 **Page 2** (tables, light styling, navy header row)
-1. **Playoff Picture (after Week N)**: seed, team (manager), W-L, PF, make playoffs, win
-   division, wild card. Green rows are division leaders, gold rows wild card, per the data's
-   `playoffPicture[].tier`. Italic note under it explaining colors and the simulation method
-   from `playoffPicture.methodNote`.
-2. **Weekly Awards**: Team of the Week, Player of the Week, Dud of the Week, Bench Blunder.
-   Columns: Award, Winner, Why (one punchy sentence from the data).
-3. **Waiver Wire Report**: Best Pickup, Best Bargain, Best Freebie, Right Call/Wrong Lineup,
-   Worst Pickup, Overpay of the Week, using `waiverAwards`. Columns: Award, Team, Move
-   (`+Added / −Dropped`), Cost, Wk Pts, Verdict. Optional italic note for notable drops that
-   landed elsewhere.
+1. **Playoff Picture (after Week N)**: from `playoffPicture.rows`: Seed, Team (Manager),
+   W-L (`record`), PF (`pointsFor`), Make Playoffs (`makePlayoffsText`), Win Division
+   (`winDivisionText`), Wild Card (`wildCardText`). Shade rows by `tier`: `division` green,
+   `wildcard` gold, `out` white. Italic note under it: `playoffPicture.legend` then
+   `playoffPicture.methodNote`. If `playoffPicture` is null, skip the table.
+2. **Weekly Awards** from `awards`: Team of the Week (`teamOfTheWeek`), Player of the Week
+   (`playerOfTheWeek`), Dud of the Week (`dudsOfTheWeek`, one or both), Bench Blunder
+   (`benchBlunder`). Columns: Award, Winner, Why (one punchy sentence from the data).
+3. **Waiver Wire Report** from `waivers.awards`: Best Pickup, Best Bargain, Best Freebie,
+   Right Call/Wrong Lineup (`rightCallWrongLineup`), Worst Pickup, Overpay of the Week.
+   Columns: Award, Team, Move (`move`), Cost (`cost`), Wk Pts (`weekPoints` and `status`,
+   e.g. "20.00 (started)"), Verdict (one sentence). **Omit any award that is null.** Optional
+   italic note about `waivers.droppedElsewhere` (players dropped by one team who then scored
+   for another).
+
+## What the matchup fields mean
+
+- `winner` / `loser`: `points`, `record`, `seed`, `makePlayoffs` (odds text),
+  `startersPoints`, `benchPoints`, `benchOutscoredStarters` (true = the bench out-scored the
+  starters), `perfectLineupScore` (best possible lineup given who was on the roster),
+  `pointsLeftOnBench`, `topBlunders` (benched player who outscored the starter in that slot:
+  `slot`, `started`, `benched`, `gain`), `topStarters`.
+- `loser.perfectLineupBeatsOpponent` / `loserPerfectLineupFlipsResult`: true means better
+  lineup decisions would have won the game. `loser.perfectLineupMargin` is by how much.
+  Ignore `perfectLineupBeatsOpponent` on the winner.
+- `margin`: final margin of victory.
 
 ## Voice for the matchup paragraphs
 
@@ -40,7 +56,7 @@ the data, leave it out.
   a record, a streak), not a recap of the final score.
 - Back claims with numbers from the data in parentheses, e.g. `Cam Ward (26.42) sat while
   Goff started (19.82)`.
-- Use `perfectLineupScore` and `perfectLineupWouldHaveWon` to say whether better lineup
+- Use `perfectLineupScore` and `loserPerfectLineupFlipsResult` to say whether better lineup
   decisions flipped the result, and by how much.
 - Mention season context where it matters: record, seed, clinch/elimination, playoff odds.
 - End paragraphs on a short punchline when one is earned ("Fun.", "Guess who's next."). Do not

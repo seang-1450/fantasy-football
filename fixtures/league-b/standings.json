@@ -1,6 +1,5 @@
 {
   "fantasy_content": {
-    "xmlns": "http://fantasysports.yahooapis.com/fantasy/v2/base.rng",
     "league": [
       {
         "league_key": "461.l.100002",
@@ -10,7 +9,7 @@
         "num_teams": 4,
         "current_week": "13",
         "start_week": "1",
-        "end_week": "17"
+        "end_week": "16"
       },
       {
         "standings": [
@@ -31,6 +30,15 @@
                     [],
                     {
                       "url": "https://football.fantasysports.yahoo.com/f1/100002/1"
+                    },
+                    {
+                      "managers": [
+                        {
+                          "manager": {
+                            "nickname": "Gray"
+                          }
+                        }
+                      ]
                     }
                   ],
                   {
@@ -42,8 +50,8 @@
                         "ties": "0",
                         "percentage": "0.667"
                       },
-                      "points_for": "1350.00",
-                      "points_against": "1200.00"
+                      "points_for": "1442.96",
+                      "points_against": "1440.90"
                     }
                   }
                 ]
@@ -63,6 +71,15 @@
                     [],
                     {
                       "url": "https://football.fantasysports.yahoo.com/f1/100002/2"
+                    },
+                    {
+                      "managers": [
+                        {
+                          "manager": {
+                            "nickname": "Harper"
+                          }
+                        }
+                      ]
                     }
                   ],
                   {
@@ -74,8 +91,8 @@
                         "ties": "0",
                         "percentage": "0.583"
                       },
-                      "points_for": "1310.20",
-                      "points_against": "1250.80"
+                      "points_for": "1365.70",
+                      "points_against": "1423.99"
                     }
                   }
                 ]
@@ -95,6 +112,15 @@
                     [],
                     {
                       "url": "https://football.fantasysports.yahoo.com/f1/100002/4"
+                    },
+                    {
+                      "managers": [
+                        {
+                          "manager": {
+                            "nickname": "Jules"
+                          }
+                        }
+                      ]
                     }
                   ],
                   {
@@ -106,8 +132,8 @@
                         "ties": "0",
                         "percentage": "0.417"
                       },
-                      "points_for": "1255.50",
-                      "points_against": "1301.90"
+                      "points_for": "1467.59",
+                      "points_against": "1426.25"
                     }
                   }
                 ]
@@ -127,6 +153,15 @@
                     [],
                     {
                       "url": "https://football.fantasysports.yahoo.com/f1/100002/3"
+                    },
+                    {
+                      "managers": [
+                        {
+                          "manager": {
+                            "nickname": "Indy"
+                          }
+                        }
+                      ]
                     }
                   ],
                   {
@@ -138,8 +173,8 @@
                         "ties": "0",
                         "percentage": "0.333"
                       },
-                      "points_for": "1190.40",
-                      "points_against": "1340.10"
+                      "points_for": "1431.80",
+                      "points_against": "1399.31"
                     }
                   }
                 ]

@@ -1,0 +1,1066 @@
+{
+  "fantasy_content": {
+    "team": [
+      [
+        {
+          "team_key": "461.l.100001.t.2"
+        },
+        {
+          "team_id": "2"
+        },
+        {
+          "name": "Fourth & Long"
+        },
+        [],
+        {
+          "url": "https://football.fantasysports.yahoo.com/f1/100001/2"
+        },
+        {
+          "division_id": "1"
+        },
+        {
+          "managers": [
+            {
+              "manager": {
+                "nickname": "Blake"
+              }
+            }
+          ]
+        }
+      ],
+      {
+        "roster": {
+          "0": {
+            "players": {
+              "0": {
+                "player": [
+                  [
+                    {
+                      "player_key": "461.p.1017"
+                    },
+                    {
+                      "player_id": "1017"
+                    },
+                    {
+                      "name": {
+                        "full": "Lamar Jacksen"
+                      }
+                    },
+                    {
+                      "editorial_team_abbr": "DET"
+                    },
+                    {
+                      "display_position": "QB"
+                    },
+                    {
+                      "eligible_positions": [
+                        {
+                          "position": "QB"
+                        },
+                        {
+                          "position": "BN"
+                        }
+                      ]
+                    }
+                  ],
+                  {
+                    "selected_position": [
+                      {
+                        "coverage_type": "week",
+                        "week": "12"
+                      },
+                      {
+                        "position": "QB"
+                      }
+                    ]
+                  },
+                  {
+                    "player_points": {
+                      "coverage_type": "week",
+                      "week": "12",
+                      "total": "17.01"
+                    }
+                  },
+                  {
+                    "player_projected_points": {
+                      "coverage_type": "week",
+                      "week": "12",
+                      "total": "15.97"
+                    }
+                  }
+                ]
+              },
+              "1": {
+                "player": [
+                  [
+                    {
+                      "player_key": "461.p.1018"
+                    },
+                    {
+                      "player_id": "1018"
+                    },
+                    {
+                      "name": {
+                        "full": "Jalen Hurtz"
+                      }
+                    },
+                    {
+                      "editorial_team_abbr": "PHI"
+                    },
+                    {
+                      "display_position": "QB"
+                    },
+                    {
+                      "eligible_positions": [
+                        {
+                          "position": "QB"
+                        },
+                        {
+                          "position": "BN"
+                        }
+                      ]
+                    }
+                  ],
+                  {
+                    "selected_position": [
+                      {
+                        "coverage_type": "week",
+                        "week": "12"
+                      },
+                      {
+                        "position": "BN"
+                      }
+                    ]
+                  },
+                  {
+                    "player_points": {
+                      "coverage_type": "week",
+                      "week": "12",
+                      "total": "11.62"
+                    }
+                  },
+                  {
+                    "player_projected_points": {
+                      "coverage_type": "week",
+                      "week": "12",
+                      "total": "17.19"
+                    }
+                  }
+                ]
+              },
+              "2": {
+                "player": [
+                  [
+                    {
+                      "player_key": "461.p.1019"
+                    },
+                    {
+                      "player_id": "1019"
+                    },
+                    {
+                      "name": {
+                        "full": "Kyren Wilbur"
+                      }
+                    },
+                    {
+                      "editorial_team_abbr": "NYJ"
+                    },
+                    {
+                      "display_position": "RB"
+                    },
+                    {
+                      "eligible_positions": [
+                        {
+                          "position": "RB"
+                        },
+                        {
+                          "position": "W/R/T"
+                        },
+                        {
+                          "position": "BN"
+                        }
+                      ]
+                    }
+                  ],
+                  {
+                    "selected_position": [
+                      {
+                        "coverage_type": "week",
+                        "week": "12"
+                      },
+                      {
+                        "position": "RB"
+                      }
+                    ]
+                  },
+                  {
+                    "player_points": {
+                      "coverage_type": "week",
+                      "week": "12",
+                      "total": "18.18"
+                    }
+                  },
+                  {
+                    "player_projected_points": {
+                      "coverage_type": "week",
+                      "week": "12",
+                      "total": "12.88"
+                    }
+                  }
+                ]
+              },
+              "3": {
+                "player": [
+                  [
+                    {
+                      "player_key": "461.p.1020"
+                    },
+                    {
+                      "player_id": "1020"
+                    },
+                    {
+                      "name": {
+                        "full": "Josh Jacobi"
+                      }
+                    },
+                    {
+                      "editorial_team_abbr": "SF"
+                    },
+                    {
+                      "display_position": "RB"
+                    },
+                    {
+                      "eligible_positions": [
+                        {
+                          "position": "RB"
+                        },
+                        {
+                          "position": "W/R/T"
+                        },
+                        {
+                          "position": "BN"
+                        }
+                      ]
+                    }
+                  ],
+                  {
+                    "selected_position": [
+                      {
+                        "coverage_type": "week",
+                        "week": "12"
+                      },
+                      {
+                        "position": "W/R/T"
+                      }
+                    ]
+                  },
+                  {
+                    "player_points": {
+                      "coverage_type": "week",
+                      "week": "12",
+                      "total": "8.83"
+                    }
+                  },
+                  {
+                    "player_projected_points": {
+                      "coverage_type": "week",
+                      "week": "12",
+                      "total": "12.91"
+                    }
+                  }
+                ]
+              },
+              "4": {
+                "player": [
+                  [
+                    {
+                      "player_key": "461.p.1021"
+                    },
+                    {
+                      "player_id": "1021"
+                    },
+                    {
+                      "name": {
+                        "full": "Alvin Kamarra"
+                      }
+                    },
+                    {
+                      "editorial_team_abbr": "DET"
+                    },
+                    {
+                      "display_position": "RB"
+                    },
+                    {
+                      "eligible_positions": [
+                        {
+                          "position": "RB"
+                        },
+                        {
+                          "position": "W/R/T"
+                        },
+                        {
+                          "position": "BN"
+                        }
+                      ]
+                    }
+                  ],
+                  {
+                    "selected_position": [
+                      {
+                        "coverage_type": "week",
+                        "week": "12"
+                      },
+                      {
+                        "position": "BN"
+                      }
+                    ]
+                  },
+                  {
+                    "player_points": {
+                      "coverage_type": "week",
+                      "week": "12",
+                      "total": "6.70"
+                    }
+                  },
+                  {
+                    "player_projected_points": {
+                      "coverage_type": "week",
+                      "week": "12",
+                      "total": "2.00"
+                    }
+                  }
+                ]
+              },
+              "5": {
+                "player": [
+                  [
+                    {
+                      "player_key": "461.p.1022"
+                    },
+                    {
+                      "player_id": "1022"
+                    },
+                    {
+                      "name": {
+                        "full": "Tony Pollard"
+                      }
+                    },
+                    {
+                      "editorial_team_abbr": "NYJ"
+                    },
+                    {
+                      "display_position": "RB"
+                    },
+                    {
+                      "eligible_positions": [
+                        {
+                          "position": "RB"
+                        },
+                        {
+                          "position": "W/R/T"
+                        },
+                        {
+                          "position": "BN"
+                        }
+                      ]
+                    }
+                  ],
+                  {
+                    "selected_position": [
+                      {
+                        "coverage_type": "week",
+                        "week": "12"
+                      },
+                      {
+                        "position": "RB"
+                      }
+                    ]
+                  },
+                  {
+                    "player_points": {
+                      "coverage_type": "week",
+                      "week": "12",
+                      "total": "14.08"
+                    }
+                  },
+                  {
+                    "player_projected_points": {
+                      "coverage_type": "week",
+                      "week": "12",
+                      "total": "16.05"
+                    }
+                  }
+                ]
+              },
+              "6": {
+                "player": [
+                  [
+                    {
+                      "player_key": "461.p.1023"
+                    },
+                    {
+                      "player_id": "1023"
+                    },
+                    {
+                      "name": {
+                        "full": "James Cookson"
+                      }
+                    },
+                    {
+                      "editorial_team_abbr": "NYJ"
+                    },
+                    {
+                      "display_position": "RB"
+                    },
+                    {
+                      "eligible_positions": [
+                        {
+                          "position": "RB"
+                        },
+                        {
+                          "position": "W/R/T"
+                        },
+                        {
+                          "position": "BN"
+                        }
+                      ]
+                    }
+                  ],
+                  {
+                    "selected_position": [
+                      {
+                        "coverage_type": "week",
+                        "week": "12"
+                      },
+                      {
+                        "position": "BN"
+                      }
+                    ]
+                  },
+                  {
+                    "player_points": {
+                      "coverage_type": "week",
+                      "week": "12",
+                      "total": "20.70"
+                    }
+                  },
+                  {
+                    "player_projected_points": {
+                      "coverage_type": "week",
+                      "week": "12",
+                      "total": "12.31"
+                    }
+                  }
+                ]
+              },
+              "7": {
+                "player": [
+                  [
+                    {
+                      "player_key": "461.p.1024"
+                    },
+                    {
+                      "player_id": "1024"
+                    },
+                    {
+                      "name": {
+                        "full": "Jaylen Waddle"
+                      }
+                    },
+                    {
+                      "editorial_team_abbr": "DET"
+                    },
+                    {
+                      "display_position": "WR"
+                    },
+                    {
+                      "eligible_positions": [
+                        {
+                          "position": "WR"
+                        },
+                        {
+                          "position": "W/R/T"
+                        },
+                        {
+                          "position": "BN"
+                        }
+                      ]
+                    }
+                  ],
+                  {
+                    "selected_position": [
+                      {
+                        "coverage_type": "week",
+                        "week": "12"
+                      },
+                      {
+                        "position": "BN"
+                      }
+                    ]
+                  },
+                  {
+                    "player_points": {
+                      "coverage_type": "week",
+                      "week": "12",
+                      "total": "16.45"
+                    }
+                  },
+                  {
+                    "player_projected_points": {
+                      "coverage_type": "week",
+                      "week": "12",
+                      "total": "8.99"
+                    }
+                  }
+                ]
+              },
+              "8": {
+                "player": [
+                  [
+                    {
+                      "player_key": "461.p.1025"
+                    },
+                    {
+                      "player_id": "1025"
+                    },
+                    {
+                      "name": {
+                        "full": "Drake Londonn"
+                      }
+                    },
+                    {
+                      "editorial_team_abbr": "BUF"
+                    },
+                    {
+                      "display_position": "WR"
+                    },
+                    {
+                      "eligible_positions": [
+                        {
+                          "position": "WR"
+                        },
+                        {
+                          "position": "W/R/T"
+                        },
+                        {
+                          "position": "BN"
+                        }
+                      ]
+                    }
+                  ],
+                  {
+                    "selected_position": [
+                      {
+                        "coverage_type": "week",
+                        "week": "12"
+                      },
+                      {
+                        "position": "BN"
+                      }
+                    ]
+                  },
+                  {
+                    "player_points": {
+                      "coverage_type": "week",
+                      "week": "12",
+                      "total": "3.86"
+                    }
+                  },
+                  {
+                    "player_projected_points": {
+                      "coverage_type": "week",
+                      "week": "12",
+                      "total": "5.25"
+                    }
+                  }
+                ]
+              },
+              "9": {
+                "player": [
+                  [
+                    {
+                      "player_key": "461.p.1026"
+                    },
+                    {
+                      "player_id": "1026"
+                    },
+                    {
+                      "name": {
+                        "full": "Garrett Wilsen"
+                      }
+                    },
+                    {
+                      "editorial_team_abbr": "SF"
+                    },
+                    {
+                      "display_position": "WR"
+                    },
+                    {
+                      "eligible_positions": [
+                        {
+                          "position": "WR"
+                        },
+                        {
+                          "position": "W/R/T"
+                        },
+                        {
+                          "position": "BN"
+                        }
+                      ]
+                    }
+                  ],
+                  {
+                    "selected_position": [
+                      {
+                        "coverage_type": "week",
+                        "week": "12"
+                      },
+                      {
+                        "position": "BN"
+                      }
+                    ]
+                  },
+                  {
+                    "player_points": {
+                      "coverage_type": "week",
+                      "week": "12",
+                      "total": "18.97"
+                    }
+                  },
+                  {
+                    "player_projected_points": {
+                      "coverage_type": "week",
+                      "week": "12",
+                      "total": "9.25"
+                    }
+                  }
+                ]
+              },
+              "10": {
+                "player": [
+                  [
+                    {
+                      "player_key": "461.p.1027"
+                    },
+                    {
+                      "player_id": "1027"
+                    },
+                    {
+                      "name": {
+                        "full": "Tyler Boyd"
+                      }
+                    },
+                    {
+                      "editorial_team_abbr": "KC"
+                    },
+                    {
+                      "display_position": "WR"
+                    },
+                    {
+                      "eligible_positions": [
+                        {
+                          "position": "WR"
+                        },
+                        {
+                          "position": "W/R/T"
+                        },
+                        {
+                          "position": "BN"
+                        }
+                      ]
+                    }
+                  ],
+                  {
+                    "selected_position": [
+                      {
+                        "coverage_type": "week",
+                        "week": "12"
+                      },
+                      {
+                        "position": "WR"
+                      }
+                    ]
+                  },
+                  {
+                    "player_points": {
+                      "coverage_type": "week",
+                      "week": "12",
+                      "total": "4.83"
+                    }
+                  },
+                  {
+                    "player_projected_points": {
+                      "coverage_type": "week",
+                      "week": "12",
+                      "total": "7.33"
+                    }
+                  }
+                ]
+              },
+              "11": {
+                "player": [
+                  [
+                    {
+                      "player_key": "461.p.1028"
+                    },
+                    {
+                      "player_id": "1028"
+                    },
+                    {
+                      "name": {
+                        "full": "Chris Olave"
+                      }
+                    },
+                    {
+                      "editorial_team_abbr": "PHI"
+                    },
+                    {
+                      "display_position": "WR"
+                    },
+                    {
+                      "eligible_positions": [
+                        {
+                          "position": "WR"
+                        },
+                        {
+                          "position": "W/R/T"
+                        },
+                        {
+                          "position": "BN"
+                        }
+                      ]
+                    }
+                  ],
+                  {
+                    "selected_position": [
+                      {
+                        "coverage_type": "week",
+                        "week": "12"
+                      },
+                      {
+                        "position": "WR"
+                      }
+                    ]
+                  },
+                  {
+                    "player_points": {
+                      "coverage_type": "week",
+                      "week": "12",
+                      "total": "16.54"
+                    }
+                  },
+                  {
+                    "player_projected_points": {
+                      "coverage_type": "week",
+                      "week": "12",
+                      "total": "9.34"
+                    }
+                  }
+                ]
+              },
+              "12": {
+                "player": [
+                  [
+                    {
+                      "player_key": "461.p.1029"
+                    },
+                    {
+                      "player_id": "1029"
+                    },
+                    {
+                      "name": {
+                        "full": "Brock Bowers"
+                      }
+                    },
+                    {
+                      "editorial_team_abbr": "DAL"
+                    },
+                    {
+                      "display_position": "TE"
+                    },
+                    {
+                      "eligible_positions": [
+                        {
+                          "position": "TE"
+                        },
+                        {
+                          "position": "W/R/T"
+                        },
+                        {
+                          "position": "BN"
+                        }
+                      ]
+                    }
+                  ],
+                  {
+                    "selected_position": [
+                      {
+                        "coverage_type": "week",
+                        "week": "12"
+                      },
+                      {
+                        "position": "TE"
+                      }
+                    ]
+                  },
+                  {
+                    "player_points": {
+                      "coverage_type": "week",
+                      "week": "12",
+                      "total": "1.91"
+                    }
+                  },
+                  {
+                    "player_projected_points": {
+                      "coverage_type": "week",
+                      "week": "12",
+                      "total": "8.03"
+                    }
+                  }
+                ]
+              },
+              "13": {
+                "player": [
+                  [
+                    {
+                      "player_key": "461.p.1030"
+                    },
+                    {
+                      "player_id": "1030"
+                    },
+                    {
+                      "name": {
+                        "full": "Trey McBride"
+                      }
+                    },
+                    {
+                      "editorial_team_abbr": "DAL"
+                    },
+                    {
+                      "display_position": "TE"
+                    },
+                    {
+                      "eligible_positions": [
+                        {
+                          "position": "TE"
+                        },
+                        {
+                          "position": "W/R/T"
+                        },
+                        {
+                          "position": "BN"
+                        }
+                      ]
+                    }
+                  ],
+                  {
+                    "selected_position": [
+                      {
+                        "coverage_type": "week",
+                        "week": "12"
+                      },
+                      {
+                        "position": "BN"
+                      }
+                    ]
+                  },
+                  {
+                    "player_points": {
+                      "coverage_type": "week",
+                      "week": "12",
+                      "total": "16.01"
+                    }
+                  },
+                  {
+                    "player_projected_points": {
+                      "coverage_type": "week",
+                      "week": "12",
+                      "total": "6.89"
+                    }
+                  }
+                ]
+              },
+              "14": {
+                "player": [
+                  [
+                    {
+                      "player_key": "461.p.1031"
+                    },
+                    {
+                      "player_id": "1031"
+                    },
+                    {
+                      "name": {
+                        "full": "Harrison Butkus"
+                      }
+                    },
+                    {
+                      "editorial_team_abbr": "PHI"
+                    },
+                    {
+                      "display_position": "K"
+                    },
+                    {
+                      "eligible_positions": [
+                        {
+                          "position": "K"
+                        },
+                        {
+                          "position": "BN"
+                        }
+                      ]
+                    }
+                  ],
+                  {
+                    "selected_position": [
+                      {
+                        "coverage_type": "week",
+                        "week": "12"
+                      },
+                      {
+                        "position": "K"
+                      }
+                    ]
+                  },
+                  {
+                    "player_points": {
+                      "coverage_type": "week",
+                      "week": "12",
+                      "total": "12.01"
+                    }
+                  },
+                  {
+                    "player_projected_points": {
+                      "coverage_type": "week",
+                      "week": "12",
+                      "total": "8.41"
+                    }
+                  }
+                ]
+              },
+              "15": {
+                "player": [
+                  [
+                    {
+                      "player_key": "461.p.1032"
+                    },
+                    {
+                      "player_id": "1032"
+                    },
+                    {
+                      "name": {
+                        "full": "Eagles D"
+                      }
+                    },
+                    {
+                      "editorial_team_abbr": "MIA"
+                    },
+                    {
+                      "display_position": "DEF"
+                    },
+                    {
+                      "eligible_positions": [
+                        {
+                          "position": "DEF"
+                        },
+                        {
+                          "position": "BN"
+                        }
+                      ]
+                    }
+                  ],
+                  {
+                    "selected_position": [
+                      {
+                        "coverage_type": "week",
+                        "week": "12"
+                      },
+                      {
+                        "position": "IR"
+                      }
+                    ]
+                  },
+                  {
+                    "player_points": {
+                      "coverage_type": "week",
+                      "week": "12",
+                      "total": "0.00"
+                    }
+                  },
+                  {
+                    "player_projected_points": {
+                      "coverage_type": "week",
+                      "week": "12",
+                      "total": "7.20"
+                    }
+                  }
+                ]
+              },
+              "16": {
+                "player": [
+                  [
+                    {
+                      "player_key": "461.p.1033"
+                    },
+                    {
+                      "player_id": "1033"
+                    },
+                    {
+                      "name": {
+                        "full": "Jets D"
+                      }
+                    },
+                    {
+                      "editorial_team_abbr": "DAL"
+                    },
+                    {
+                      "display_position": "DEF"
+                    },
+                    {
+                      "eligible_positions": [
+                        {
+                          "position": "DEF"
+                        },
+                        {
+                          "position": "BN"
+                        }
+                      ]
+                    }
+                  ],
+                  {
+                    "selected_position": [
+                      {
+                        "coverage_type": "week",
+                        "week": "12"
+                      },
+                      {
+                        "position": "DEF"
+                      }
+                    ]
+                  },
+                  {
+                    "player_points": {
+                      "coverage_type": "week",
+                      "week": "12",
+                      "total": "8.88"
+                    }
+                  },
+                  {
+                    "player_projected_points": {
+                      "coverage_type": "week",
+                      "week": "12",
+                      "total": "6.45"
+                    }
+                  }
+                ]
+              },
+              "count": 17
+            }
+          },
+          "coverage_type": "week",
+          "week": "12"
+        }
+      }
+    ]
+  }
+}

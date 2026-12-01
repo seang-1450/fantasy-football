@@ -10,14 +10,29 @@ my own computer; the weekly report text is written by pasting the data plus
 
 | Path | Purpose |
 |---|---|
-| `scripts/pipedream.js` | Connect client; `yahooGet(path)` calls Yahoo through the Connect proxy |
-| `scripts/connect-yahoo.js` | One-time: prints a link to sign in to Yahoo |
-| `scripts/capture.js` | Saves raw Yahoo responses to `captures/` (gitignored, scrubbed) |
-| `src/parse.js`, `src/summary.js`, `src/fetch.js` | Parsing and recap logic (tested on fixtures) |
-| `fixtures/` | **Synthetic** sample data (`npm run fixtures`) |
-| `prompts/weekly-report.md` | Prompt used with Claude to write the PDF |
+| `src/parse.js` | Yahoo JSON to plain objects (settings, teams, standings, scoreboard, rosters, transactions) |
+| `src/lineup.js` | Which players fit which slots; the perfect lineup |
+| `src/analysis.js` | Bench blunders, weekly awards, waiver-wire grades |
+| `src/playoffs.js` | Seeding and Monte Carlo playoff odds (seeded, reproducible) |
+| `src/report.js` | Builds `report-data.json` and the paste-ready prompt |
+| `src/fetch.js` | Fetches everything for one league via an injected `get(path)` |
+| `scripts/report.js` | CLI: writes `out/<league>-week-N.json` and `-prompt.md` |
+| `scripts/pipedream.js`, `connect-yahoo.js`, `capture.js` | Yahoo sign-in and raw-data capture via Pipedream Connect |
+| `config/leagues.json` | Per-league overrides (playoff rules, simulation settings) |
+| `fixtures/` | **Synthetic** Yahoo-shaped sample data (`npm run fixtures`) |
+| `prompts/weekly-report.md` | Prompt template for Claude |
 
 Needs Node 20.6+. Run `npm install` once.
+
+## Weekly flow
+
+```bash
+npm run report -- nfl.l.234519          # live (needs Yahoo API access; see setup below)
+npm run preview                          # offline demo from fixtures
+```
+
+Open `out/<league>-week-N-prompt.md`, paste it into Claude, and ask for the 2-page PDF.
+Check the `warnings` list in the data first.
 
 ## One-time setup (on your computer)
 

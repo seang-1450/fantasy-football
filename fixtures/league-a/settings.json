@@ -1,0 +1,95 @@
+{
+  "fantasy_content": {
+    "league": [
+      {
+        "league_key": "461.l.100001",
+        "league_id": "100001",
+        "name": "Sunday Funday League",
+        "season": "2026",
+        "num_teams": 6,
+        "current_week": "13",
+        "start_week": "1",
+        "end_week": "16"
+      },
+      {
+        "settings": [
+          {
+            "roster_positions": [
+              {
+                "roster_position": {
+                  "position": "QB",
+                  "count": 1
+                }
+              },
+              {
+                "roster_position": {
+                  "position": "RB",
+                  "count": 2
+                }
+              },
+              {
+                "roster_position": {
+                  "position": "WR",
+                  "count": 2
+                }
+              },
+              {
+                "roster_position": {
+                  "position": "TE",
+                  "count": 1
+                }
+              },
+              {
+                "roster_position": {
+                  "position": "W/R/T",
+                  "count": 1
+                }
+              },
+              {
+                "roster_position": {
+                  "position": "K",
+                  "count": 1
+                }
+              },
+              {
+                "roster_position": {
+                  "position": "DEF",
+                  "count": 1
+                }
+              },
+              {
+                "roster_position": {
+                  "position": "BN",
+                  "count": 5
+                }
+              },
+              {
+                "roster_position": {
+                  "position": "IR",
+                  "count": 1
+                }
+              }
+            ],
+            "playoff_start_week": "15",
+            "num_playoff_teams": "4",
+            "uses_faab": "1",
+            "divisions": [
+              {
+                "division": {
+                  "division_id": "1",
+                  "name": "East"
+                }
+              },
+              {
+                "division": {
+                  "division_id": "2",
+                  "name": "West"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

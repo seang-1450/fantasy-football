@@ -1,0 +1,212 @@
+{
+  "fantasy_content": {
+    "league": [
+      {
+        "league_key": "461.l.100002",
+        "league_id": "100002",
+        "name": "Office League",
+        "season": "2026",
+        "num_teams": 4,
+        "current_week": "13",
+        "start_week": "1",
+        "end_week": "16"
+      },
+      {
+        "scoreboard": {
+          "0": {
+            "matchups": {
+              "0": {
+                "matchup": {
+                  "week": "13",
+                  "week_start": "2026-11-24",
+                  "week_end": "2026-11-30",
+                  "status": "preevent",
+                  "is_playoffs": "0",
+                  "is_tied": 0,
+                  "teams": {
+                    "0": {
+                      "team": [
+                        [
+                          {
+                            "team_key": "461.l.100002.t.1"
+                          },
+                          {
+                            "team_id": "1"
+                          },
+                          {
+                            "name": "Cubicle Warriors"
+                          },
+                          [],
+                          {
+                            "url": "https://football.fantasysports.yahoo.com/f1/100002/1"
+                          },
+                          {
+                            "managers": [
+                              {
+                                "manager": {
+                                  "nickname": "Gray"
+                                }
+                              }
+                            ]
+                          }
+                        ],
+                        {
+                          "team_points": {
+                            "coverage_type": "week",
+                            "week": "13",
+                            "total": "0.00"
+                          },
+                          "team_projected_points": {
+                            "coverage_type": "week",
+                            "week": "13",
+                            "total": "59.75"
+                          }
+                        }
+                      ]
+                    },
+                    "1": {
+                      "team": [
+                        [
+                          {
+                            "team_key": "461.l.100002.t.3"
+                          },
+                          {
+                            "team_id": "3"
+                          },
+                          {
+                            "name": "Synergy FC"
+                          },
+                          [],
+                          {
+                            "url": "https://football.fantasysports.yahoo.com/f1/100002/3"
+                          },
+                          {
+                            "managers": [
+                              {
+                                "manager": {
+                                  "nickname": "Indy"
+                                }
+                              }
+                            ]
+                          }
+                        ],
+                        {
+                          "team_points": {
+                            "coverage_type": "week",
+                            "week": "13",
+                            "total": "0.00"
+                          },
+                          "team_projected_points": {
+                            "coverage_type": "week",
+                            "week": "13",
+                            "total": "101.84"
+                          }
+                        }
+                      ]
+                    },
+                    "count": 2
+                  }
+                }
+              },
+              "1": {
+                "matchup": {
+                  "week": "13",
+                  "week_start": "2026-11-24",
+                  "week_end": "2026-11-30",
+                  "status": "preevent",
+                  "is_playoffs": "0",
+                  "is_tied": 0,
+                  "teams": {
+                    "0": {
+                      "team": [
+                        [
+                          {
+                            "team_key": "461.l.100002.t.2"
+                          },
+                          {
+                            "team_id": "2"
+                          },
+                          {
+                            "name": "Reply All"
+                          },
+                          [],
+                          {
+                            "url": "https://football.fantasysports.yahoo.com/f1/100002/2"
+                          },
+                          {
+                            "managers": [
+                              {
+                                "manager": {
+                                  "nickname": "Harper"
+                                }
+                              }
+                            ]
+                          }
+                        ],
+                        {
+                          "team_points": {
+                            "coverage_type": "week",
+                            "week": "13",
+                            "total": "0.00"
+                          },
+                          "team_projected_points": {
+                            "coverage_type": "week",
+                            "week": "13",
+                            "total": "103.74"
+                          }
+                        }
+                      ]
+                    },
+                    "1": {
+                      "team": [
+                        [
+                          {
+                            "team_key": "461.l.100002.t.4"
+                          },
+                          {
+                            "team_id": "4"
+                          },
+                          {
+                            "name": "Circle Back"
+                          },
+                          [],
+                          {
+                            "url": "https://football.fantasysports.yahoo.com/f1/100002/4"
+                          },
+                          {
+                            "managers": [
+                              {
+                                "manager": {
+                                  "nickname": "Jules"
+                                }
+                              }
+                            ]
+                          }
+                        ],
+                        {
+                          "team_points": {
+                            "coverage_type": "week",
+                            "week": "13",
+                            "total": "0.00"
+                          },
+                          "team_projected_points": {
+                            "coverage_type": "week",
+                            "week": "13",
+                            "total": "90.73"
+                          }
+                        }
+                      ]
+                    },
+                    "count": 2
+                  }
+                }
+              },
+              "count": 2
+            }
+          },
+          "week": "13"
+        }
+      }
+    ]
+  }
+}

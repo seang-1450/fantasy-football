@@ -1,6 +1,5 @@
 {
   "fantasy_content": {
-    "xmlns": "http://fantasysports.yahooapis.com/fantasy/v2/base.rng",
     "league": [
       {
         "league_key": "461.l.100002",
@@ -10,7 +9,7 @@
         "num_teams": 4,
         "current_week": "13",
         "start_week": "1",
-        "end_week": "17"
+        "end_week": "16"
       },
       {
         "scoreboard": {
@@ -24,7 +23,7 @@
                   "status": "postevent",
                   "is_playoffs": "0",
                   "is_tied": 0,
-                  "winner_team_key": "461.l.100002.t.1",
+                  "winner_team_key": "461.l.100002.t.2",
                   "teams": {
                     "0": {
                       "team": [
@@ -41,18 +40,27 @@
                           [],
                           {
                             "url": "https://football.fantasysports.yahoo.com/f1/100002/1"
+                          },
+                          {
+                            "managers": [
+                              {
+                                "manager": {
+                                  "nickname": "Gray"
+                                }
+                              }
+                            ]
                           }
                         ],
                         {
                           "team_points": {
                             "coverage_type": "week",
                             "week": "12",
-                            "total": "105.50"
+                            "total": "61.60"
                           },
                           "team_projected_points": {
                             "coverage_type": "week",
                             "week": "12",
-                            "total": "102.33"
+                            "total": "59.75"
                           }
                         }
                       ]
@@ -72,18 +80,27 @@
                           [],
                           {
                             "url": "https://football.fantasysports.yahoo.com/f1/100002/2"
+                          },
+                          {
+                            "managers": [
+                              {
+                                "manager": {
+                                  "nickname": "Harper"
+                                }
+                              }
+                            ]
                           }
                         ],
                         {
                           "team_points": {
                             "coverage_type": "week",
                             "week": "12",
-                            "total": "105.45"
+                            "total": "106.95"
                           },
                           "team_projected_points": {
                             "coverage_type": "week",
                             "week": "12",
-                            "total": "102.29"
+                            "total": "103.74"
                           }
                         }
                       ]
@@ -100,7 +117,7 @@
                   "status": "postevent",
                   "is_playoffs": "0",
                   "is_tied": 0,
-                  "winner_team_key": "461.l.100002.t.4",
+                  "winner_team_key": "461.l.100002.t.3",
                   "teams": {
                     "0": {
                       "team": [
@@ -117,18 +134,27 @@
                           [],
                           {
                             "url": "https://football.fantasysports.yahoo.com/f1/100002/3"
+                          },
+                          {
+                            "managers": [
+                              {
+                                "manager": {
+                                  "nickname": "Indy"
+                                }
+                              }
+                            ]
                           }
                         ],
                         {
                           "team_points": {
                             "coverage_type": "week",
                             "week": "12",
-                            "total": "88.00"
+                            "total": "104.99"
                           },
                           "team_projected_points": {
                             "coverage_type": "week",
                             "week": "12",
-                            "total": "85.36"
+                            "total": "101.84"
                           }
                         }
                       ]
@@ -148,18 +174,27 @@
                           [],
                           {
                             "url": "https://football.fantasysports.yahoo.com/f1/100002/4"
+                          },
+                          {
+                            "managers": [
+                              {
+                                "manager": {
+                                  "nickname": "Jules"
+                                }
+                              }
+                            ]
                           }
                         ],
                         {
                           "team_points": {
                             "coverage_type": "week",
                             "week": "12",
-                            "total": "112.20"
+                            "total": "93.54"
                           },
                           "team_projected_points": {
                             "coverage_type": "week",
                             "week": "12",
-                            "total": "108.83"
+                            "total": "90.73"
                           }
                         }
                       ]

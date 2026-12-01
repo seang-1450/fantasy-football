@@ -10,9 +10,10 @@
   "scripts": {
     "test": "node --test",
     "fixtures": "node scripts/make-fixtures.js",
-    "preview": "node scripts/preview.js",
+    "preview": "node scripts/report.js --fixture league-a",
     "connect": "node --env-file=.env scripts/connect-yahoo.js",
-    "capture": "node --env-file=.env scripts/capture.js"
+    "capture": "node --env-file=.env scripts/capture.js",
+    "report": "node --env-file=.env scripts/report.js"
   },
   "dependencies": {
     "@pipedream/sdk": "^3.4.0"

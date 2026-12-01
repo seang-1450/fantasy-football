@@ -1,6 +1,5 @@
 {
   "fantasy_content": {
-    "xmlns": "http://fantasysports.yahooapis.com/fantasy/v2/base.rng",
     "league": [
       {
         "league_key": "461.l.100001",
@@ -10,7 +9,7 @@
         "num_teams": 6,
         "current_week": "13",
         "start_week": "1",
-        "end_week": "17"
+        "end_week": "16"
       },
       {
         "transactions": {
@@ -21,7 +20,8 @@
                 "transaction_id": "301",
                 "type": "add/drop",
                 "status": "successful",
-                "timestamp": "1795615320"
+                "timestamp": "1795615320",
+                "faab_bid": "3"
               },
               {
                 "players": {
@@ -29,21 +29,21 @@
                     "player": [
                       [
                         {
-                          "player_key": "461.p.3010"
+                          "player_key": "461.p.1016"
                         },
                         {
-                          "player_id": "3010"
+                          "player_id": "1016"
                         },
                         {
                           "name": {
-                            "full": "Jaylen Waddle"
+                            "full": "Ravens D"
                           }
                         },
                         {
-                          "editorial_team_abbr": "MIA"
+                          "editorial_team_abbr": "SF"
                         },
                         {
-                          "display_position": "WR"
+                          "display_position": "DEF"
                         }
                       ],
                       {
@@ -52,8 +52,8 @@
                             "type": "add",
                             "source_type": "freeagents",
                             "destination_type": "team",
-                            "destination_team_key": "461.l.100001.t.2",
-                            "destination_team_name": "Fourth & Long"
+                            "destination_team_key": "461.l.100001.t.1",
+                            "destination_team_name": "Gridiron Gang"
                           }
                         ]
                       }
@@ -63,21 +63,21 @@
                     "player": [
                       [
                         {
-                          "player_key": "461.p.3011"
+                          "player_key": "461.p.1037"
                         },
                         {
-                          "player_id": "3011"
+                          "player_id": "1037"
                         },
                         {
                           "name": {
-                            "full": "Tyler Boyd"
+                            "full": "Zack Mooney"
                           }
                         },
                         {
-                          "editorial_team_abbr": "TEN"
+                          "editorial_team_abbr": "DET"
                         },
                         {
-                          "display_position": "WR"
+                          "display_position": "RB"
                         }
                       ],
                       {
@@ -85,8 +85,8 @@
                           {
                             "type": "drop",
                             "source_type": "team",
-                            "source_team_key": "461.l.100001.t.2",
-                            "source_team_name": "Fourth & Long",
+                            "source_team_key": "461.l.100001.t.1",
+                            "source_team_name": "Gridiron Gang",
                             "destination_type": "waivers"
                           }
                         ]
@@ -103,9 +103,10 @@
               {
                 "transaction_key": "461.l.100001.tr.302",
                 "transaction_id": "302",
-                "type": "trade",
+                "type": "add",
                 "status": "successful",
-                "timestamp": "1795807800"
+                "timestamp": "1795684200",
+                "faab_bid": "0"
               },
               {
                 "players": {
@@ -113,71 +114,37 @@
                     "player": [
                       [
                         {
-                          "player_key": "461.p.3020"
+                          "player_key": "461.p.1018"
                         },
                         {
-                          "player_id": "3020"
+                          "player_id": "1018"
                         },
                         {
                           "name": {
-                            "full": "Saquon Barkley"
+                            "full": "Jalen Hurtz"
                           }
                         },
                         {
                           "editorial_team_abbr": "PHI"
                         },
                         {
-                          "display_position": "RB"
+                          "display_position": "QB"
                         }
                       ],
                       {
                         "transaction_data": [
                           {
-                            "type": "trade",
-                            "source_type": "team",
-                            "source_team_name": "Gridiron Gang",
+                            "type": "add",
+                            "source_type": "freeagents",
                             "destination_type": "team",
-                            "destination_team_name": "Touchdown Jesus"
+                            "destination_team_key": "461.l.100001.t.2",
+                            "destination_team_name": "Fourth & Long"
                           }
                         ]
                       }
                     ]
                   },
-                  "1": {
-                    "player": [
-                      [
-                        {
-                          "player_key": "461.p.3021"
-                        },
-                        {
-                          "player_id": "3021"
-                        },
-                        {
-                          "name": {
-                            "full": "Puka Nacua"
-                          }
-                        },
-                        {
-                          "editorial_team_abbr": "LAR"
-                        },
-                        {
-                          "display_position": "WR"
-                        }
-                      ],
-                      {
-                        "transaction_data": [
-                          {
-                            "type": "trade",
-                            "source_type": "team",
-                            "source_team_name": "Touchdown Jesus",
-                            "destination_type": "team",
-                            "destination_team_name": "Gridiron Gang"
-                          }
-                        ]
-                      }
-                    ]
-                  },
-                  "count": 2
+                  "count": 1
                 }
               }
             ]
@@ -189,7 +156,8 @@
                 "transaction_id": "303",
                 "type": "add",
                 "status": "successful",
-                "timestamp": "1795922100"
+                "timestamp": "1795922100",
+                "faab_bid": "6"
               },
               {
                 "players": {
@@ -197,18 +165,18 @@
                     "player": [
                       [
                         {
-                          "player_key": "461.p.3030"
+                          "player_key": "461.p.1050"
                         },
                         {
-                          "player_id": "3030"
+                          "player_id": "1050"
                         },
                         {
                           "name": {
-                            "full": "Dallas Cowboys"
+                            "full": "Vikings D"
                           }
                         },
                         {
-                          "editorial_team_abbr": "DAL"
+                          "editorial_team_abbr": "PHI"
                         },
                         {
                           "display_position": "DEF"
@@ -220,8 +188,8 @@
                             "type": "add",
                             "source_type": "freeagents",
                             "destination_type": "team",
-                            "destination_team_key": "461.l.100001.t.5",
-                            "destination_team_name": "Punt Gods"
+                            "destination_team_key": "461.l.100001.t.3",
+                            "destination_team_name": "Blitz Krieg"
                           }
                         ]
                       }
@@ -247,21 +215,21 @@
                     "player": [
                       [
                         {
-                          "player_key": "461.p.2900"
+                          "player_key": "461.p.1034"
                         },
                         {
-                          "player_id": "2900"
+                          "player_id": "1034"
                         },
                         {
                           "name": {
-                            "full": "Old Pickup"
+                            "full": "Cam Warden"
                           }
                         },
                         {
-                          "editorial_team_abbr": "NYJ"
+                          "editorial_team_abbr": "KC"
                         },
                         {
-                          "display_position": "TE"
+                          "display_position": "QB"
                         }
                       ],
                       {
@@ -282,7 +250,57 @@
               }
             ]
           },
-          "count": 4
+          "4": {
+            "transaction": [
+              {
+                "transaction_key": "461.l.100001.tr.304",
+                "transaction_id": "304",
+                "type": "add",
+                "status": "successful",
+                "timestamp": "1795777200"
+              },
+              {
+                "players": {
+                  "0": {
+                    "player": [
+                      [
+                        {
+                          "player_key": "461.p.1012"
+                        },
+                        {
+                          "player_id": "1012"
+                        },
+                        {
+                          "name": {
+                            "full": "Travis Kelcey"
+                          }
+                        },
+                        {
+                          "editorial_team_abbr": "PHI"
+                        },
+                        {
+                          "display_position": "TE"
+                        }
+                      ],
+                      {
+                        "transaction_data": [
+                          {
+                            "type": "add",
+                            "source_type": "freeagents",
+                            "destination_type": "team",
+                            "destination_team_key": "461.l.100001.t.1",
+                            "destination_team_name": "Gridiron Gang"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "count": 1
+                }
+              }
+            ]
+          },
+          "count": 5
         }
       }
     ]

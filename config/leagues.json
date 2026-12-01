@@ -1,0 +1,14 @@
+{
+  "_comment": "Per-league overrides. Anything left out is read from Yahoo's league settings. Values below marked 'confirm' were inferred, check them.",
+  "nfl.l.244399": {
+    "name": "Drawing Dead",
+    "playoff": { "teams": 6, "useDivisions": true, "wildCardBy": "points" },
+    "sims": 20000, "sd": 24, "teamWeight": 0.6
+  },
+  "nfl.l.234519": {
+    "name": "Buzzards Bay Fantasy Football",
+    "_confirm": "Playoff size, divisions and wild-card rule unknown. Set them here if Yahoo's settings don't provide them.",
+    "playoff": {},
+    "sims": 20000, "sd": 24, "teamWeight": 0.6
+  }
+}
