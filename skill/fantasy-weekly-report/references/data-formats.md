@@ -46,14 +46,16 @@ Future weeks: `"final":false`, points 0, no `players`.
 
 ## From the Yahoo pages (user supplies)
 
-`player-points.json`: key is a numeric Yahoo player id, or the exact name for defenses
+`player-points.json`: either the combined output of the `yahoo-fantasy-week-player-json` skill,
+`{ "players": {...}, "benchTotals": {...} }`, or just the players map. Keys are a numeric Yahoo
+player id, or the exact name for defenses.
 ```json
 {"40901":{"points":23.70,"projected":9.77,"stats":"2 Rec TD, 87 Rec Yds, 6 Rec"},
  "Patriots":{"points":12,"projected":7.88,"stats":"2 Fum Rec, Pts Allow 7-13, 2 Sack"}}
 ```
 A bare number also works (`"40901": 23.7`). Use ids as in `470.p.<id>`, or the plain number.
 
-`bench-totals.json`: `{"Hammer Time":42.40,"Let James Cook":59.02}`
+`bench-totals.json` (only if not inside the combined file): `{"Hammer Time":42.40,"Let James Cook":59.02}`
 
 `standings-extras.json`: `{"11":{"streak":"W-12","moves":17}}`
 

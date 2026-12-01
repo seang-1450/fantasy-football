@@ -9,8 +9,14 @@ import path from "node:path";
 const args = process.argv.slice(2);
 const dir = path.resolve(args[0]);
 const flag = (n) => { const i = args.indexOf(`--${n}`); return i < 0 ? undefined : args[i + 1]; };
-const points = JSON.parse(readFileSync(path.resolve(flag("points")), "utf8"));
-const bench = flag("bench") ? JSON.parse(readFileSync(path.resolve(flag("bench")), "utf8")) : {};
+// --points may be a bare { id/name: points } map or the combined { players, benchTotals } output of the
+// yahoo-fantasy-week-player-json skill (then its benchTotals are checked unless --bench says otherwise).
+const rawPoints = JSON.parse(readFileSync(path.resolve(flag("points")), "utf8"));
+const wrapped = rawPoints.players && typeof rawPoints.players === "object";
+const points = wrapped ? rawPoints.players : rawPoints;
+const bench = flag("bench")
+  ? JSON.parse(readFileSync(path.resolve(flag("bench")), "utf8"))
+  : wrapped ? (rawPoints.benchTotals ?? {}) : {};
 const week = Math.max(...readdirSync(dir).map((f) => f.match(/^matchups-(\d+)\.json$/)?.[1]).filter(Boolean).map(Number).filter((w) => {
   return JSON.parse(readFileSync(path.join(dir, `matchups-${w}.json`), "utf8")).matchups.some((m) => m.final);
 }));

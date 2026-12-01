@@ -55,31 +55,39 @@ Write the JSON exactly as returned, with code (a heredoc into the file), never f
 Transactions are not grouped by week; the scripts keep only those inside the week's Tue-Mon
 window, so there is no need to filter them yourself.
 
-## 3. Get the Yahoo page data from the user
+## 3. Get the Yahoo page data
 
 The connector has no per-player points, projections, streaks, move counts or division records,
-and the report needs them. The user gets them by running the prompts in
-`references/chrome-capture.md` with Claude in Chrome (or from screenshots you transcribe). Ask for
-these files, per league, and tell the user to **upload them as files** rather than pasting large
-JSON into the chat (an upload lands in the sandbox so nothing has to be retyped):
+and the report needs them.
 
-- `player-points.json`: every player's `{points, projected, stats}`
-- `bench-totals.json`: each team's bench total as shown on the page (this catches bench misreads)
+**Player points and bench totals.** If the user's `yahoo-fantasy-week-player-json` skill is
+available (it needs Claude in Chrome on their logged-in Yahoo tab), run it for each league and
+week. It returns one JSON object, `{ "players": {...}, "benchTotals": {...} }`, read straight from
+the page's tables, so nothing is misread from an image. Save that object as
+`data/<folder>/player-points.json`. The scripts accept it as is, including the bench totals used
+in verification. If that skill isn't available, use the prompt in `references/chrome-capture.md`,
+or transcribe screenshots, producing the same shape.
+
+Ask the user to **upload** the JSON as a file rather than pasting a large block (an upload lands
+in the sandbox, so nothing has to be retyped).
+
+**Standings extras.** Ask for these two small files per league (the second prompt in
+`references/chrome-capture.md` produces them):
 - `standings-extras.json`: each team's `{streak, moves}`
 - `division-records.json`: each team's within-division record
 
-Copy them into `data/<folder>/`. Without `player-points.json` the report still works but skips
-bench stories, perfect lineups, Player/Dud of the Week and waiver point totals; say so.
+Without `player-points.json` the report still works but skips bench stories, perfect lineups,
+Player/Dud of the Week and waiver point totals; say so. Without the two standings files it skips
+streaks, move counts and the division-record tiebreak inputs.
 
 ## 4. Verify before building anything
 
 ```bash
-node scripts/verify-points.js data/<folder> --points data/<folder>/player-points.json \
-  --bench data/<folder>/bench-totals.json
+node scripts/verify-points.js data/<folder> --points data/<folder>/player-points.json
 ```
 
 Each team's starters must equal its official score and its bench must equal the page's bench
-total. A `BAD` line means a misread number (the line names the team) or a player that sits in a
+total (the `benchTotals` in the points file; pass `--bench file.json` only if they come separately). A `BAD` line means a misread number (the line names the team) or a player that sits in a
 different slot than the page shows. "NO POINTS" or an unmatched entry usually means a name or id
 typo, most often a team defense. Resolve every one with the user before continuing. Showing the
 user a clean verification is what makes the rest of the report trustworthy.

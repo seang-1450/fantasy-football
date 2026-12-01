@@ -21,6 +21,14 @@ if (!args[0] || !leagueKey) {
   process.exit(1);
 }
 
+/** Accepts either a bare { id/name: points } map or the combined { players, benchTotals } output of the
+ *  yahoo-fantasy-week-player-json skill. */
+function loadPoints(file) {
+  const j = JSON.parse(readFileSync(file, "utf8"));
+  const wrapped = j.players && typeof j.players === "object";
+  return { players: wrapped ? j.players : j, benchTotals: wrapped ? (j.benchTotals ?? {}) : {} };
+}
+
 const config = JSON.parse(readFileSync(path.join(root, "config", "leagues.json"), "utf8"))[leagueKey] ?? {};
 const weeks = readdirSync(dir).map((f) => f.match(/^matchups-(\d+)\.json$/)?.[1]).filter(Boolean).map(Number).sort((a, b) => a - b);
 // The report week is the latest week whose games are final.
@@ -37,7 +45,7 @@ const raw = adaptLeagueLoom({
   transactions: read("transactions.json"),
   divisionRecords: existsSync(path.join(dir, "division-records.json")) ? read("division-records.json") : null,
   standingsExtras: existsSync(path.join(dir, "standings-extras.json")) ? read("standings-extras.json") : null,
-  playerPoints: pointsFile ? JSON.parse(readFileSync(path.resolve(pointsFile), "utf8")) : null,
+  playerPoints: pointsFile ? loadPoints(path.resolve(pointsFile)).players : null,
   config,
 });
 

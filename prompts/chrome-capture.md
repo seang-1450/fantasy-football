@@ -5,6 +5,10 @@ Buzzards Bay Fantasy Football = 234519.
 
 ## 1. Player points (one per league)
 
+If you have the `yahoo-fantasy-week-player-json` skill, use that instead: it reads the page tables directly
+and returns `{ "players": {...}, "benchTotals": {...} }`, which the scripts accept as is. The prompt below is the
+fallback.
+
 ```text
 Open my Yahoo Fantasy Football league (league LEAGUE_ID) and go to each matchup for Week WEEK.
 For every team in every matchup, read every player on the roster for that week, starters and bench.

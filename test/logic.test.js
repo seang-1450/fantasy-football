@@ -315,3 +315,29 @@ test("league config: both real leagues have 3 divisions of 4 covering all 12 tea
   }
   assert.equal(cfg["470.l.234519"].playoffWeeks, "15-17");
 });
+
+test("CLI scripts accept the combined { players, benchTotals } file from the Yahoo capture skill", async () => {
+  const { execFileSync } = await import("node:child_process");
+  const { mkdtempSync, writeFileSync, cpSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const path = await import("node:path");
+  const dir = mkdtempSync(path.join(tmpdir(), "ffl-"));
+  cpSync(new URL("../fixtures/leagueloom-a/", import.meta.url), dir, { recursive: true });
+  const bare = JSON.parse(readFileSync(path.join(dir, "player-points.json"), "utf8"));
+  // true bench totals from the fixture lineups
+  const m = JSON.parse(readFileSync(path.join(dir, "matchups-12.json"), "utf8"));
+  const benchTotals = {};
+  for (const t of m.matchups.flatMap((g) => [g.home, g.away])) {
+    benchTotals[t.teamName] = Math.round(t.players.filter((p) => !p.starter).reduce((s, p) => s + bare[p.playerId], 0) * 100) / 100;
+  }
+  const combined = path.join(dir, "combined.json");
+  writeFileSync(combined, JSON.stringify({ players: bare, benchTotals }));
+  const out = execFileSync("node", ["scripts/verify-points.js", dir, "--points", combined], { cwd: new URL("..", import.meta.url).pathname }).toString();
+  assert.match(out, /All checks passed/);
+  assert.doesNotMatch(out, /no page total/); // bench totals were picked up from the combined file
+  // a wrong bench total must fail
+  benchTotals[Object.keys(benchTotals)[0]] += 5;
+  writeFileSync(combined, JSON.stringify({ players: bare, benchTotals }));
+  assert.throws(() => execFileSync("node", ["scripts/verify-points.js", dir, "--points", combined], { cwd: new URL("..", import.meta.url).pathname, stdio: "pipe" }));
+  execFileSync("node", ["scripts/report-leagueloom.js", dir, "--league", "470.l.100001", "--points", combined], { cwd: new URL("..", import.meta.url).pathname });
+});
