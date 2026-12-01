@@ -230,3 +230,18 @@ test("a wrong transcribed score is caught by the team-total check", () => {
   const started = ll("matchups-12.json").matchups.flatMap((m) => [m.home, m.away]).flatMap((t) => t.players).find((p) => p.playerId === k)?.starter;
   if (started) assert.ok(r.warnings.some((w) => /scoreboard says/.test(w)));
 });
+
+test("adapter applies division records and works when lineups are not loaded at all", () => {
+  const noPlayers = ll("matchups-12.json");
+  noPlayers.matchups = noPlayers.matchups.map((m) => ({
+    ...m, home: { ...m.home, players: undefined }, away: { ...m.away, players: undefined },
+  }));
+  const input = llInput({ matchups: noPlayers, divisionRecords: { 1: [3, 1, 0], 2: [0, 4, 0] } });
+  const raw = adaptLeagueLoom(input);
+  const s1 = raw.standings.find((s) => s.key.endsWith(".t.1"));
+  assert.deepEqual([s1.divWins, s1.divLosses], [3, 1]);
+  const r = buildReport(raw, input.config);
+  assert.equal(r.matchups.length, 3);
+  assert.equal(r.matchups[0].winner.lineup.starters.length, 0); // no lineups available, but no crash
+  assert.ok(r.playoffPicture.rows.length === 6);
+});

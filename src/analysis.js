@@ -10,7 +10,7 @@ export function analyzeTeam(roster, rosterSlots) {
   const players = roster.players;
   const starters = players.filter(isStarter);
   const bench = players.filter((p) => p.selected === "BN");
-  if (players.some((p) => typeof p.points !== "number")) {
+  if (players.length === 0 || players.some((p) => typeof p.points !== "number")) {
     // Player-level points unavailable (e.g. the data source only gives team totals).
     const basic = (p) => ({ slot: p.selected, name: p.name, position: p.position, nflTeam: p.nflTeam });
     return {

@@ -1,5 +1,5 @@
 {
-  "_comment": "Per-league overrides, keyed by Yahoo league key (game key 470 = 2026 NFL). Facts below come from the LeagueLoom connector's league info for each league. Items marked confirm need your input.",
+  "_comment": "Per-league overrides, keyed by Yahoo league key (game key 470 = 2026 NFL). Facts come from the LeagueLoom connector and your screenshots.",
   "470.l.244399": {
     "name": "Drawing Dead",
     "rules": {
@@ -24,8 +24,21 @@
     "sims": 20000,
     "sd": 24,
     "teamWeight": 0.6,
-    "_divisionsNote": "confirm: team ids per division (3 divisions of 4?). The PDF implies LFG (t.10) and B Savage (t.1) share one.",
-    "lastRegularWeek": 14
+    "lastRegularWeek": 14,
+    "divisions": {
+      "10": "Full House",
+      "1": "Full House",
+      "2": "Full House",
+      "7": "Full House",
+      "11": "Flush",
+      "6": "Flush",
+      "4": "Flush",
+      "12": "Flush",
+      "8": "Quads",
+      "9": "Quads",
+      "5": "Quads",
+      "3": "Quads"
+    }
   },
   "470.l.234519": {
     "name": "Buzzards Bay Fantasy Football",
@@ -47,11 +60,16 @@
     },
     "playoff": {
       "teams": 6,
-      "useDivisions": "confirm",
-      "wildCardBy": "confirm"
+      "useDivisions": true,
+      "wildCardBy": "points",
+      "byes": 2
     },
     "sims": 20000,
     "sd": 24,
-    "teamWeight": 0.6
+    "teamWeight": 0.6,
+    "notes": [
+      "Buzzards Bay tiebreakers start with head-to-head record (divisions and wild cards), which the odds simulation does not model; it breaks ties by division record, then points. Rules are from a commissioner email that cites league id 204245, so confirm they still apply to this season's league 234519."
+    ],
+    "_confirm": "Need team-to-division assignments (Yahoo standings page) and last regular-season week."
   }
 }

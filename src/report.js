@@ -33,7 +33,7 @@ function weeksText(ws) {
 }
 
 export function buildReport(raw, config = {}) {
-  const warnings = [...(raw.warnings ?? [])];
+  const warnings = [...(raw.warnings ?? []), ...(config.notes ?? [])];
   const cfg = { ...DEFAULTS, ...config, playoff: { ...config.playoff } };
   const { week, meta, settings, matchups, standings, rosters, schedule } = raw;
   const transactions = transactionsInWeek(raw.transactions, matchups[0]?.weekStart, matchups[0]?.weekEnd);
@@ -49,9 +49,9 @@ export function buildReport(raw, config = {}) {
   // Per-team results.
   const points = new Map(matchups.flatMap((m) => m.teams.map((t) => [t.key, t.points])));
   const results = teams
-    .filter((t) => rosters[t.key])
+    .filter((t) => points.has(t.key) || rosters[t.key])
     .map((t) => {
-      const roster = rosters[t.key];
+      const roster = rosters[t.key] ?? { players: [] };
       const analysis = analyzeTeam(roster, settings.rosterSlots);
       const pts = points.get(t.key) ?? analysis.startersPoints;
       if (analysis.pointsAvailable && Math.abs(pts - analysis.startersPoints) > 0.05) {
@@ -102,9 +102,10 @@ export function buildReport(raw, config = {}) {
     ].filter(Boolean);
     playoffPicture = {
       methodNote: pieces.join(", ") + ".",
-      legend: useDivisions
+      legend: (useDivisions
         ? `Green = division leader (seeds 1-${sim.rows.filter((r) => r.tier === "division").length}). Gold = wild card (top ${cfg.playoff.wildCardBy ?? cfg.wildCardBy} among non-division winners).`
-        : `Top ${playoffTeams} teams make the playoffs.`,
+        : `Top ${playoffTeams} teams make the playoffs.`) + (cfg.playoff.byes ? ` Top ${cfg.playoff.byes} seeds get a first-round bye.` : ""),
+      byes: cfg.playoff.byes ?? 0,
       rows: sim.rows.map((r) => ({
         ...r,
         manager: teamByKey.get(r.key)?.manager ?? null,

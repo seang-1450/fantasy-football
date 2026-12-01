@@ -1,7 +1,7 @@
 // Build the weekly report from LeagueLoom connector output saved as JSON files in a folder.
 //   node scripts/report-leagueloom.js <dir> --league 470.l.244399 [--points player-points.json]
 // <dir> must contain: league-info.json, standings.json, transactions.json,
-//   matchups-<week>.json (report week, include_players=true) and matchups-<w>.json for later weeks.
+//   matchups-<week>.json (report week; include_players=true gives lineups) and matchups-<w>.json for later weeks.
 // Optional: player-points.json = { "<playerId>": points } for the report week.
 import { readFileSync, readdirSync, existsSync, writeFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -12,7 +12,7 @@ import { buildPrompt, buildReport } from "../src/report.js";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
 const dir = path.resolve(args[0] ?? "");
-const flag = (n) => args[args.indexOf(`--${n}`) + 1];
+const flag = (n) => { const i = args.indexOf(`--${n}`); return i < 0 ? undefined : args[i + 1]; };
 const leagueKey = flag("league");
 const read = (f) => JSON.parse(readFileSync(path.join(dir, f), "utf8"));
 if (!args[0] || !leagueKey) {
@@ -22,9 +22,9 @@ if (!args[0] || !leagueKey) {
 
 const config = JSON.parse(readFileSync(path.join(root, "config", "leagues.json"), "utf8"))[leagueKey] ?? {};
 const weeks = readdirSync(dir).map((f) => f.match(/^matchups-(\d+)\.json$/)?.[1]).filter(Boolean).map(Number).sort((a, b) => a - b);
-// The report week is the one whose matchups include player lineups.
-const reportWeek = weeks.find((w) => read(`matchups-${w}.json`).matchups?.[0]?.home?.players);
-if (reportWeek === undefined) throw new Error("No matchups-<week>.json with include_players data found.");
+// The report week is the latest week whose games are final.
+const reportWeek = weeks.filter((w) => read(`matchups-${w}.json`).matchups?.some((m) => m.final)).at(-1);
+if (reportWeek === undefined) throw new Error("No matchups-<week>.json with final games found.");
 
 const future = Object.fromEntries(weeks.filter((w) => w > reportWeek).map((w) => [w, read(`matchups-${w}.json`)]));
 const pointsFile = flag("points");
@@ -34,6 +34,7 @@ const raw = adaptLeagueLoom({
   matchups: read(`matchups-${reportWeek}.json`),
   future,
   transactions: read("transactions.json"),
+  divisionRecords: existsSync(path.join(dir, "division-records.json")) ? read("division-records.json") : null,
   playerPoints: pointsFile ? JSON.parse(readFileSync(path.resolve(pointsFile), "utf8")) : null,
   config,
 });

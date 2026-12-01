@@ -31,9 +31,10 @@ function toRosterSlots(rules = {}) {
  * @param {object} [input.future]     { [week]: fantasy_get_matchups json } for later regular-season weeks
  * @param {object} input.transactions fantasy_get_transactions (json)
  * @param {object} [input.playerPoints] { [playerId]: points } for the report week
+ * @param {object} [input.divisionRecords] { [teamNumber]: [wins, losses, ties] } within-division records (from Yahoo's standings page)
  * @param {object} [input.config]     entry from config/leagues.json (lastRegularWeek, week1Start)
  */
-export function adaptLeagueLoom({ leagueInfo, standings, matchups, future = {}, transactions, playerPoints = null, config = {} }) {
+export function adaptLeagueLoom({ leagueInfo, standings, matchups, future = {}, transactions, playerPoints = null, divisionRecords = null, config = {} }) {
   const warnings = [];
   const info = leagueInfo.league;
   const week = matchups.week ?? matchups.matchups?.[0]?.week;
@@ -136,7 +137,7 @@ export function adaptLeagueLoom({ leagueInfo, standings, matchups, future = {}, 
     standings: standings.standings
       .map((s) => ({
         key: s.teamId, name: s.teamName, rank: s.rank, wins: s.wins, losses: s.losses, ties: s.ties,
-        divWins: 0, divLosses: 0, divTies: 0, pointsFor: s.pointsFor, pointsAgainst: s.pointsAgainst, divisionId: null,
+        divWins: divisionRecords?.[teamNum(s.teamId)]?.[0] ?? 0, divLosses: divisionRecords?.[teamNum(s.teamId)]?.[1] ?? 0, divTies: divisionRecords?.[teamNum(s.teamId)]?.[2] ?? 0, pointsFor: s.pointsFor, pointsAgainst: s.pointsAgainst, divisionId: null,
       }))
       .sort((a, b) => a.rank - b.rank),
     transactions: tx,
