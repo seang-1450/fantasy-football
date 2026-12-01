@@ -49,7 +49,10 @@ Report week W = last finished week. For each league, with `<slug>` = `drawing-de
   replace the connector + screenshot inputs. Pipedream Workflows shuts down March 2027, so only
   the Connect scripts are long-term.
 
-## claude.ai skill
+## claude.ai skills
+`skill/yahoo-fantasy-standings-json/SKILL.md` is the user's Chrome skill for the standings page. It is verified against the live
+page and reads the league home page `#standingstable`; sync it from the user's account if they change it.
+
 `skill/fantasy-weekly-report/` (SKILL.md + references) is the source of a claude.ai skill that lets a
 regular chat (with code execution and the LeagueLoom connector) run this same flow. `npm run build:skill`
 bundles it with a copy of the code from `src/`, `scripts/`, `config/` and `prompts/` into

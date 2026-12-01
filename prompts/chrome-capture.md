@@ -32,8 +32,9 @@ bench table, keyed by team name:
 If you have the `yahoo-fantasy-standings-json` skill, use that. Fallback prompt:
 
 ```text
-Open the Standings page of my Yahoo Fantasy Football league (league LEAGUE_ID), the Standings tab with
-"Current Standings". For every team return its team number (the number at the end of its team link), name,
+Open my Yahoo Fantasy Football league home page, https://football.fantasysports.yahoo.com/f1/LEAGUE_ID, and read
+the standings table (id "standingstable"). Do NOT use the /standings URL: it opens a "Live Standings" box-score view
+without the columns I need. For every team return its team number (the number at the end of its team link), name,
 division (the heading row above it, if the league has divisions), rank, record [W, L, T], division record
 [W, L, T], points for, points against, streak (e.g. "W-9"), moves, waiver budget and waiver priority.
 Return ONLY JSON like:
