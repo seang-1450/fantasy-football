@@ -1,0 +1,22 @@
+{
+  "name": "fantasy-football",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Weekly Yahoo Fantasy Football league report data, fetched via Pipedream Connect",
+  "engines": {
+    "node": ">=20.6"
+  },
+  "scripts": {
+    "test": "node --test",
+    "fixtures": "node scripts/make-fixtures.js",
+    "preview": "node scripts/report.js --fixture league-a",
+    "connect": "node --env-file=.env scripts/connect-yahoo.js",
+    "capture": "node --env-file=.env scripts/capture.js",
+    "report": "node --env-file=.env scripts/report.js",
+    "report:ll": "node scripts/report-leagueloom.js"
+  },
+  "dependencies": {
+    "@pipedream/sdk": "^3.4.0"
+  }
+}

@@ -1,0 +1,156 @@
+// Adapter: LeagueLoom connector output (JSON from its fantasy_* tools) -> the same "raw"
+// league shape that src/fetch.js produces from Yahoo's API, so buildReport() works on either.
+//
+// What the connector gives for Yahoo: league info/rules, standings, matchups with each team's
+// lineup (slot + starter flag), transactions with FAAB bids. What it does NOT give: per-player
+// points, projections, divisions. Pass `playerPoints` ({ playerId: points }) once you have a
+// source for those; otherwise the report skips the sections that need them and says so.
+
+const DAY = 86400e3;
+const teamNum = (teamId) => String(teamId).split(".t.")[1];
+
+/** Yahoo fantasy weeks run Tuesday..Monday. week1Start is the Tuesday that starts Week 1. */
+export function weekWindow(week, week1Start = "2026-09-08") {
+  const start = Date.parse(`${week1Start}T00:00:00Z`) + (week - 1) * 7 * DAY;
+  const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
+  return { weekStart: iso(start), weekEnd: iso(start + 6 * DAY) };
+}
+
+function toRosterSlots(rules = {}) {
+  const slots = Object.entries(rules.startingSlots ?? {}).map(([position, count]) => ({ position, count }));
+  if (rules.benchSize) slots.push({ position: "BN", count: rules.benchSize });
+  if (rules.irSize) slots.push({ position: "IR", count: rules.irSize });
+  return slots;
+}
+
+/**
+ * @param {object} input
+ * @param {object} input.leagueInfo   fantasy_get_league_info (json)
+ * @param {object} input.standings    fantasy_get_standings (json)
+ * @param {object} input.matchups     fantasy_get_matchups for the report week, include_players=true (json)
+ * @param {object} [input.future]     { [week]: fantasy_get_matchups json } for later regular-season weeks
+ * @param {object} input.transactions fantasy_get_transactions (json)
+ * @param {object} [input.playerPoints] { [playerId]: points } for the report week
+ * @param {object} [input.divisionRecords] { [teamNumber]: [wins, losses, ties] } within-division records (from Yahoo's standings page)
+ * @param {object} [input.standingsExtras] { [teamNumber]: { streak: "W-9", moves: 17 } } from Yahoo's standings page
+ * @param {object} [input.config]     entry from config/leagues.json (lastRegularWeek, week1Start)
+ */
+export function adaptLeagueLoom({ leagueInfo, standings, matchups, future = {}, transactions, playerPoints = null, divisionRecords = null, standingsExtras = null, config = {} }) {
+  const warnings = [];
+  const info = leagueInfo.league;
+  const week = matchups.week ?? matchups.matchups?.[0]?.week;
+  const { weekStart, weekEnd } = weekWindow(week, config.week1Start);
+
+  const teams = info.teams.map((t) => ({
+    key: t.teamId, id: teamNum(t.teamId), name: t.name, manager: t.owners?.[0] ?? null, divisionId: null,
+  }));
+
+  const sbMatchups = matchups.matchups.map((m) => ({
+    week: m.week, weekStart, weekEnd,
+    status: m.final ? "postevent" : "preevent",
+    isPlayoffs: false,
+    isTied: m.final && m.home.points === m.away.points,
+    winnerKey: m.winner === "HOME" ? m.home.teamId : m.winner === "AWAY" ? m.away.teamId : undefined,
+    teams: [m.home, m.away].map((t) => ({ key: t.teamId, name: t.teamName, points: t.points, projected: t.projectedPoints ?? 0 })),
+  }));
+
+  // Player points can be keyed by playerId or by exact player name (e.g. transcribed from screenshots).
+  const keysFor = (p) => [p.playerId, String(p.playerId).split(".p.")[1], p.name].filter(Boolean);
+  const pointsFor = (p) => {
+    if (!playerPoints) return undefined;
+    const k = keysFor(p).find((key) => playerPoints[key] !== undefined);
+    return k === undefined ? undefined : playerPoints[k];
+  };
+  const used = new Set();
+  // A points entry is a number, or { points, projected?, stats? } (stats = e.g. "2 Rec TD, 87 Rec Yds, 6 Rec").
+  const entryFor = (p) => {
+    const raw = pointsFor(p);
+    if (raw === undefined) return { points: null, projected: null, statLine: null };
+    used.add(keysFor(p).find((key) => playerPoints[key] !== undefined));
+    return typeof raw === "object" && raw !== null
+      ? { points: raw.points ?? null, projected: raw.projected ?? null, statLine: raw.stats ?? null }
+      : { points: raw, projected: null, statLine: null };
+  };
+  const rosters = {};
+  for (const m of matchups.matchups) {
+    for (const side of [m.home, m.away]) {
+      if (!side.players) continue;
+      rosters[side.teamId] = {
+        teamKey: side.teamId, teamName: side.teamName, week,
+        players: side.players.map((p) => ({
+          key: p.playerId, name: p.name, position: p.position, nflTeam: p.proTeam,
+          eligible: [], // not provided; slot eligibility falls back to position rules
+          selected: p.slot,
+          ...entryFor(p),
+        })),
+      };
+    }
+  }
+
+  if (playerPoints) {
+    const missing = Object.values(rosters).flatMap((r) => r.players.filter((p) => p.points === null).map((p) => `${p.name} (${r.teamName})`));
+    if (missing.length) warnings.push(`No points supplied for ${missing.length} players, so those teams' bench/lineup analysis is skipped: ${missing.slice(0, 12).join(", ")}${missing.length > 12 ? ", ..." : ""}.`);
+    const unknown = Object.keys(playerPoints).filter((k) => !used.has(k));
+    if (unknown.length) warnings.push(`Points supplied for names/ids that match no player in this week's matchups (typo?): ${unknown.slice(0, 12).join(", ")}.`);
+  }
+
+  const schedule = {};
+  for (const [w, json] of Object.entries(future)) {
+    schedule[w] = json.matchups.map((m) => [m.home.teamId, m.away.teamId]);
+  }
+
+  const tx = transactions.transactions.map((t) => {
+    const isWaiver = t.type === "WAIVER";
+    const adds = t.items.filter((i) => i.action === "ADD" || i.action === "WAIVER");
+    const drops = t.items.filter((i) => i.action === "DROP");
+    const bid = t.items.find((i) => i.bid !== undefined)?.bid;
+    const type = t.type === "TRADE" ? "trade" : adds.length && drops.length ? "add/drop" : adds.length ? "add" : "drop";
+    return {
+      key: t.id,
+      type,
+      status: t.status === "COMPLETE" ? "successful" : String(t.status).toLowerCase(),
+      timestamp: Math.round(t.timestamp / 1000),
+      faab: isWaiver ? (bid ?? 0) : null, // WAIVER = FAAB claim (bid may be 0); ADD = free agent
+      players: t.items.map((i) => ({
+        key: i.player.id, name: i.player.name, position: i.player.position, nflTeam: i.player.proTeam,
+        action: i.action === "DROP" ? "drop" : t.type === "TRADE" ? "trade" : "add",
+        fromTeam: i.fromTeamName, fromTeamKey: i.fromTeamId, toTeam: i.toTeamName, toTeamKey: i.toTeamId,
+      })),
+    };
+  });
+
+  const lastRegularWeek = config.lastRegularWeek ?? 14;
+  if (!config.lastRegularWeek) warnings.push("Last regular-season week not configured; assumed Week 14. Set lastRegularWeek in config/leagues.json.");
+  if (!playerPoints) warnings.push("No player points supplied.");
+
+  return {
+    leagueKey: info.leagueId,
+    week,
+    lastRegularWeek,
+    meta: {
+      key: info.leagueId, name: info.name, season: info.season,
+      currentWeek: Number(info.extra?.["Current week"] ?? week + 1), startWeek: 1, endWeek: 16, numTeams: info.teams.length,
+    },
+    settings: {
+      rosterSlots: toRosterSlots(info.rules),
+      playoffStartWeek: lastRegularWeek + 1,
+      numPlayoffTeams: info.rules?.playoffTeams ?? 0,
+      usesFaab: info.rules?.waiverType === "FAAB",
+      divisions: [],
+    },
+    teams,
+    matchups: sbMatchups,
+    rosters,
+    schedule,
+    standings: standings.standings
+      .map((s) => ({
+        key: s.teamId, name: s.teamName, rank: s.rank, wins: s.wins, losses: s.losses, ties: s.ties,
+        divWins: divisionRecords?.[teamNum(s.teamId)]?.[0] ?? 0, divLosses: divisionRecords?.[teamNum(s.teamId)]?.[1] ?? 0, divTies: divisionRecords?.[teamNum(s.teamId)]?.[2] ?? 0, pointsFor: s.pointsFor, pointsAgainst: s.pointsAgainst, divisionId: null,
+        streak: standingsExtras?.[teamNum(s.teamId)]?.streak ?? null,
+        moves: standingsExtras?.[teamNum(s.teamId)]?.moves ?? null,
+      }))
+      .sort((a, b) => a.rank - b.rank),
+    transactions: tx,
+    warnings: warnings.filter((w) => w !== "No player points supplied."), // report.js explains missing points itself
+  };
+}

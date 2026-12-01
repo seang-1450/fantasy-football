@@ -1,0 +1,90 @@
+{
+  "_comment": "Per-league overrides, keyed by Yahoo league key (game key 470 = 2026 NFL). Facts come from the LeagueLoom connector and your screenshots.",
+  "470.l.244399": {
+    "name": "Drawing Dead",
+    "rules": {
+      "startingSlots": {
+        "QB": 1,
+        "RB": 2,
+        "WR": 2,
+        "TE": 1,
+        "W/R/T": 2,
+        "DEF": 1
+      },
+      "benchSize": 6,
+      "irSize": 0,
+      "waiverType": "FAAB",
+      "teams": 12
+    },
+    "playoff": {
+      "teams": 6,
+      "useDivisions": true,
+      "wildCardBy": "points"
+    },
+    "sims": 20000,
+    "sd": 24,
+    "teamWeight": 0.6,
+    "lastRegularWeek": 14,
+    "divisions": {
+      "10": "Full House",
+      "1": "Full House",
+      "2": "Full House",
+      "7": "Full House",
+      "11": "Flush",
+      "6": "Flush",
+      "4": "Flush",
+      "12": "Flush",
+      "8": "Quads",
+      "9": "Quads",
+      "5": "Quads",
+      "3": "Quads"
+    }
+  },
+  "470.l.234519": {
+    "name": "Buzzards Bay Fantasy Football",
+    "rules": {
+      "startingSlots": {
+        "QB": 1,
+        "RB": 2,
+        "WR": 2,
+        "TE": 1,
+        "W/R/T": 1,
+        "K": 1,
+        "DEF": 1
+      },
+      "benchSize": 6,
+      "irSize": 0,
+      "waiverType": "FAAB",
+      "teams": 12,
+      "scoringNote": "double standard yardage vs traditional (pass 0.08/yd, rush and rec 0.2/yd), no PPR"
+    },
+    "playoff": {
+      "teams": 6,
+      "useDivisions": true,
+      "wildCardBy": "points",
+      "byes": 2
+    },
+    "sims": 20000,
+    "sd": 24,
+    "teamWeight": 0.6,
+    "notes": [
+      "Buzzards Bay tiebreakers start with head-to-head record (divisions and wild cards), which the odds simulation does not model; it breaks ties by division record, then points. Rules are from a commissioner email that cites league id 204245, so confirm they still apply to this season's league 234519."
+    ],
+    "divisions": {
+      "7": "Division 1",
+      "1": "Division 1",
+      "10": "Division 1",
+      "4": "Division 1",
+      "5": "Division 2",
+      "2": "Division 2",
+      "8": "Division 2",
+      "11": "Division 2",
+      "3": "Division 3",
+      "6": "Division 3",
+      "12": "Division 3",
+      "9": "Division 3"
+    },
+    "lastRegularWeek": 14,
+    "playoffWeeks": "15-17"
+  }
+}

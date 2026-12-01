@@ -1,0 +1,125 @@
+{
+  "fantasy_content": {
+    "league": [
+      {
+        "league_key": "461.l.100002",
+        "league_id": "100002",
+        "name": "Office League",
+        "season": "2026",
+        "num_teams": 4,
+        "current_week": "13",
+        "start_week": "1",
+        "end_week": "16"
+      },
+      {
+        "teams": {
+          "0": {
+            "team": [
+              {
+                "team_key": "461.l.100002.t.1"
+              },
+              {
+                "team_id": "1"
+              },
+              {
+                "name": "Cubicle Warriors"
+              },
+              [],
+              {
+                "url": "https://football.fantasysports.yahoo.com/f1/100002/1"
+              },
+              {
+                "managers": [
+                  {
+                    "manager": {
+                      "nickname": "Gray"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "1": {
+            "team": [
+              {
+                "team_key": "461.l.100002.t.2"
+              },
+              {
+                "team_id": "2"
+              },
+              {
+                "name": "Reply All"
+              },
+              [],
+              {
+                "url": "https://football.fantasysports.yahoo.com/f1/100002/2"
+              },
+              {
+                "managers": [
+                  {
+                    "manager": {
+                      "nickname": "Harper"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "2": {
+            "team": [
+              {
+                "team_key": "461.l.100002.t.3"
+              },
+              {
+                "team_id": "3"
+              },
+              {
+                "name": "Synergy FC"
+              },
+              [],
+              {
+                "url": "https://football.fantasysports.yahoo.com/f1/100002/3"
+              },
+              {
+                "managers": [
+                  {
+                    "manager": {
+                      "nickname": "Indy"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "3": {
+            "team": [
+              {
+                "team_key": "461.l.100002.t.4"
+              },
+              {
+                "team_id": "4"
+              },
+              {
+                "name": "Circle Back"
+              },
+              [],
+              {
+                "url": "https://football.fantasysports.yahoo.com/f1/100002/4"
+              },
+              {
+                "managers": [
+                  {
+                    "manager": {
+                      "nickname": "Jules"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "count": 4
+        }
+      }
+    ]
+  }
+}

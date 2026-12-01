@@ -1,0 +1,134 @@
+{
+  "transactions": [
+    {
+      "provider": "yahoo",
+      "id": "470.l.100001.tr.301",
+      "type": "WAIVER",
+      "status": "COMPLETE",
+      "teamId": "470.l.100001.t.1",
+      "teamName": "Gridiron Gang",
+      "items": [
+        {
+          "action": "WAIVER",
+          "player": {
+            "id": "461.p.1016",
+            "name": "Ravens D",
+            "position": "DEF",
+            "proTeam": "SF"
+          },
+          "toTeamId": "470.l.100001.t.1",
+          "toTeamName": "Gridiron Gang",
+          "bid": 3
+        },
+        {
+          "action": "DROP",
+          "player": {
+            "id": "461.p.1037",
+            "name": "Zack Mooney",
+            "position": "RB",
+            "proTeam": "DET"
+          },
+          "fromTeamId": "470.l.100001.t.1",
+          "fromTeamName": "Gridiron Gang"
+        }
+      ],
+      "timestamp": 1795615320000,
+      "date": "2026-11-25T14:02:00Z"
+    },
+    {
+      "provider": "yahoo",
+      "id": "470.l.100001.tr.302",
+      "type": "WAIVER",
+      "status": "COMPLETE",
+      "teamId": "470.l.100001.t.2",
+      "teamName": "Fourth & Long",
+      "items": [
+        {
+          "action": "WAIVER",
+          "player": {
+            "id": "461.p.1018",
+            "name": "Jalen Hurtz",
+            "position": "QB",
+            "proTeam": "PHI"
+          },
+          "toTeamId": "470.l.100001.t.2",
+          "toTeamName": "Fourth & Long",
+          "bid": 0
+        }
+      ],
+      "timestamp": 1795684200000,
+      "date": "2026-11-26T09:10:00Z"
+    },
+    {
+      "provider": "yahoo",
+      "id": "470.l.100001.tr.303",
+      "type": "WAIVER",
+      "status": "COMPLETE",
+      "teamId": "470.l.100001.t.3",
+      "teamName": "Blitz Krieg",
+      "items": [
+        {
+          "action": "WAIVER",
+          "player": {
+            "id": "461.p.1050",
+            "name": "Vikings D",
+            "position": "DEF",
+            "proTeam": "PHI"
+          },
+          "toTeamId": "470.l.100001.t.3",
+          "toTeamName": "Blitz Krieg",
+          "bid": 6
+        }
+      ],
+      "timestamp": 1795922100000,
+      "date": "2026-11-29T03:15:00Z"
+    },
+    {
+      "provider": "yahoo",
+      "id": "470.l.100001.tr.290",
+      "type": "ADD",
+      "status": "COMPLETE",
+      "teamId": "470.l.100001.t.3",
+      "teamName": "Blitz Krieg",
+      "items": [
+        {
+          "action": "ADD",
+          "player": {
+            "id": "461.p.1034",
+            "name": "Cam Warden",
+            "position": "QB",
+            "proTeam": "KC"
+          },
+          "toTeamId": "470.l.100001.t.3",
+          "toTeamName": "Blitz Krieg"
+        }
+      ],
+      "timestamp": 1794312000000,
+      "date": "2026-11-10T12:00:00Z"
+    },
+    {
+      "provider": "yahoo",
+      "id": "470.l.100001.tr.304",
+      "type": "ADD",
+      "status": "COMPLETE",
+      "teamId": "470.l.100001.t.1",
+      "teamName": "Gridiron Gang",
+      "items": [
+        {
+          "action": "ADD",
+          "player": {
+            "id": "461.p.1012",
+            "name": "Travis Kelcey",
+            "position": "TE",
+            "proTeam": "PHI"
+          },
+          "toTeamId": "470.l.100001.t.1",
+          "toTeamName": "Gridiron Gang"
+        }
+      ],
+      "timestamp": 1795777200000,
+      "date": "2026-11-27T11:00:00Z"
+    }
+  ],
+  "count": 5
+}

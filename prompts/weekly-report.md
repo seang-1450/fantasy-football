@@ -1,0 +1,104 @@
+# Weekly Commissioner's Report: prompt
+
+Paste this prompt, then the contents of the week's data file (`report-data.json`, produced by
+the Pipedream workflow), into Claude. Ask for the finished report as a 2-page PDF.
+
+---
+
+You are writing the weekly Commissioner's Report for a fantasy football league. The attached
+JSON is the only source of facts. Every number, score, name, record and percentage must come
+from it. Never invent a stat, injury, news item or fact about a person. If something is not in
+the data, leave it out.
+
+## Output: a 2-page PDF, same layout every week
+
+**Page 1**
+- Title: `<league.name> — Week <week> Commissioner's Report` (bold, dark navy).
+- A one-to-two sentence italic subhead teasing the three or four best stories of the week
+  and, if the data supports it, the key matchup coming next week.
+- One section per entry in `matchups`, in order. Heading: the entry's `headline`
+  (`Winner 128.64 def. Loser 112.82`). Under it one paragraph of 4 to 6 sentences.
+- Small italic footer: stats may change if Yahoo applies stat corrections through
+  `statCorrectionsThrough`.
+
+**Page 2** (tables, light styling, navy header row)
+1. **Playoff Picture (after Week N)**: from `playoffPicture.rows`: Seed, Team (Manager),
+   W-L (`record`), PF (`pointsFor`), Make Playoffs (`makePlayoffsText`), Win Division
+   (`winDivisionText`), Wild Card (`wildCardText`). Shade rows by `tier`: `division` green,
+   `wildcard` gold, `out` white. Italic note under it: `playoffPicture.legend` then
+   `playoffPicture.methodNote`. If `playoffPicture` is null, skip the table.
+2. **Weekly Awards** from `awards`: Team of the Week (`teamOfTheWeek`), Player of the Week
+   (`playerOfTheWeek`), Dud of the Week (`dudsOfTheWeek`, one or both), Bench Blunder
+   (`benchBlunder`). Columns: Award, Winner, Why (one punchy sentence from the data).
+3. **Waiver Wire Report** from `waivers.awards`: Best Pickup, Best Bargain, Best Freebie,
+   Right Call/Wrong Lineup (`rightCallWrongLineup`), Worst Pickup, Overpay of the Week.
+   Columns: Award, Team, Move (`move`), Cost (`cost`), Wk Pts (`weekPoints` and `status`,
+   e.g. "20.00 (started)"), Verdict (one sentence). **Omit any award that is null.** Optional
+   italic note about `waivers.droppedElsewhere` (players dropped by one team who then scored
+   for another).
+
+## What the matchup fields mean
+
+- `winner` / `loser`: `points`, `record`, `seed`, `makePlayoffs` (odds text),
+  `startersPoints`, `benchPoints`, `benchOutscoredStarters` (true = the bench out-scored the
+  starters), `perfectLineupScore` (best possible lineup given who was on the roster),
+  `pointsLeftOnBench`, `topBlunders` (benched player who outscored the starter in that slot:
+  `slot`, `started`, `benched`, `gain`), `topStarters`.
+- `loser.perfectLineupBeatsOpponent` / `loserPerfectLineupFlipsResult`: true means better
+  lineup decisions would have won the game. `loser.perfectLineupMargin` is by how much.
+  Ignore `perfectLineupBeatsOpponent` on the winner.
+- `margin`: final margin of victory.
+
+## Voice for the matchup paragraphs
+
+- Dry, specific, a little merciless, never cruel about anything but fantasy decisions.
+- Lead with the story of the game (bench blunders, a perfect lineup that flips the result,
+  a record, a streak), not a recap of the final score.
+- Back claims with numbers from the data in parentheses, e.g. `Cam Ward (26.42) sat while
+  Goff started (19.82)`.
+- Use `perfectLineupScore` and `loserPerfectLineupFlipsResult` to say whether better lineup
+  decisions flipped the result, and by how much.
+- Mention season context where it matters: record, seed, clinch/elimination, playoff odds.
+- End paragraphs on a short punchline when one is earned ("Fun.", "Guess who's next."). Do not
+  force one.
+- Vary sentence structure; do not open every paragraph the same way.
+
+## Season context fields
+
+- Each `winner` / `loser` has `streak` (e.g. `L-5`, `W-12`) and `moves` (season total adds, drops
+  and trades). Use them for context the way a commissioner would ("2-10 with an L-5 streak and
+  the league's most moves (44)"). They reflect the standings when the data was captured, so after
+  a week's games are final they include that week's result. Skip them if `null`.
+- `seasonFacts` has the league-wide `mostMoves`, `longestWinStreak` and `longestLosingStreak`,
+  useful for the subhead or a one-line aside.
+- `league.lastRegularWeek` is the last regular-season week and `league.playoffWeeks` (when set,
+  e.g. `15-17`) the playoff window; count weeks remaining from them. When
+  `playoffPicture.byes` is above 0, the top seeds get a first-round bye, which makes the top of the
+  table matter more.
+
+## Extra color fields (use when present)
+
+- `statLine` on a player (e.g. "2 Rec TD, 87 Rec Yds, 6 Rec") and `projected` points: use them
+  for the "what happened" detail and to call out over- and under-performance
+  ("23.70 on a 9.77 projection"). `awards.overachievers` lists the biggest beats of projection
+  among starters; `awards.dudsOfTheWeek` the biggest misses.
+
+## When data is missing
+
+- A `null` award means skip that table row. If `awards.playerOfTheWeek`, `dudsOfTheWeek` and
+  `benchBlunder` are null/empty, the data had no player-level points: write each matchup
+  paragraph from scores, margin, records, seeds and playoff odds, plus the lineups
+  (`winner.lineup` / `loser.lineup`) and waiver moves with their costs. Do not invent
+  player scores or bench stories.
+- Waiver table without points: list `waivers.allAdds` (team, move, cost, status of
+  started/bench) and leave the Wk Pts and Verdict columns out.
+- If `playoffPicture` is null, skip the table.
+
+## Rules
+
+- Bold only the single most important fact in a paragraph.
+- Use the minus sign for negative scores (−1.00).
+- Money is `$` for FAAB; "FA" means a free-agent add with no bid.
+- Do not editorialize about real-world players' health or personal lives.
+- If the data has `warnings`, mention nothing about them in the report. Instead tell me about
+  them before the PDF.
