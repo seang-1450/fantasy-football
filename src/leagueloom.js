@@ -61,6 +61,15 @@ export function adaptLeagueLoom({ leagueInfo, standings, matchups, future = {}, 
     return k === undefined ? undefined : playerPoints[k];
   };
   const used = new Set();
+  // A points entry is a number, or { points, projected?, stats? } (stats = e.g. "2 Rec TD, 87 Rec Yds, 6 Rec").
+  const entryFor = (p) => {
+    const raw = pointsFor(p);
+    if (raw === undefined) return { points: null, projected: null, statLine: null };
+    used.add(keysFor(p).find((key) => playerPoints[key] !== undefined));
+    return typeof raw === "object" && raw !== null
+      ? { points: raw.points ?? null, projected: raw.projected ?? null, statLine: raw.stats ?? null }
+      : { points: raw, projected: null, statLine: null };
+  };
   const rosters = {};
   for (const m of matchups.matchups) {
     for (const side of [m.home, m.away]) {
@@ -71,13 +80,7 @@ export function adaptLeagueLoom({ leagueInfo, standings, matchups, future = {}, 
           key: p.playerId, name: p.name, position: p.position, nflTeam: p.proTeam,
           eligible: [], // not provided; slot eligibility falls back to position rules
           selected: p.slot,
-          points: (() => {
-            const v = pointsFor(p);
-            if (v === undefined) return null;
-            used.add(keysFor(p).find((key) => playerPoints[key] !== undefined));
-            return v;
-          })(),
-          projected: null,
+          ...entryFor(p),
         })),
       };
     }

@@ -63,6 +63,13 @@ the data, leave it out.
   force one.
 - Vary sentence structure; do not open every paragraph the same way.
 
+## Extra color fields (use when present)
+
+- `statLine` on a player (e.g. "2 Rec TD, 87 Rec Yds, 6 Rec") and `projected` points: use them
+  for the "what happened" detail and to call out over- and under-performance
+  ("23.70 on a 9.77 projection"). `awards.overachievers` lists the biggest beats of projection
+  among starters; `awards.dudsOfTheWeek` the biggest misses.
+
 ## When data is missing
 
 - A `null` award means skip that table row. If `awards.playerOfTheWeek`, `dudsOfTheWeek` and

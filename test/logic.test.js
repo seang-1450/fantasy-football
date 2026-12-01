@@ -253,3 +253,19 @@ test("player points can be keyed by plain numeric Yahoo player id", () => {
   assert.equal(r.warnings.some((w) => /typo|No points/.test(w)), false);
   assert.equal(Object.values(r.rosters).every((t) => t.players.every((p) => typeof p.points === "number")), true);
 });
+
+test("points entries can carry projection and stat line; overachievers and duds use them", () => {
+  const byId = ll("player-points.json");
+  const m12 = ll("matchups-12.json");
+  const starters = m12.matchups.flatMap((m) => [m.home, m.away]).flatMap((t) => t.players).filter((p) => p.starter);
+  const star = starters[0];
+  const entries = Object.fromEntries(Object.entries(byId).map(([k, v]) => [k, { points: v, projected: v }]));
+  entries[star.playerId] = { points: byId[star.playerId] + 30, projected: byId[star.playerId], stats: "2 Rec TD, 87 Rec Yds" };
+  // keep team totals consistent so the reconciliation warning stays quiet for everyone else
+  const input = llInput({ playerPoints: entries });
+  const r = buildReport(adaptLeagueLoom(input), input.config);
+  assert.equal(r.awards.overachievers[0].name, star.name);
+  assert.equal(r.awards.overachievers[0].overBy, 30);
+  assert.equal(r.awards.overachievers[0].statLine, "2 Rec TD, 87 Rec Yds");
+  assert.ok(r.awards.dudsOfTheWeek.length > 0);
+});

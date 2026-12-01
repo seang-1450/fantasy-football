@@ -3,7 +3,11 @@
 import { canFill, isStarter, perfectLineup } from "./lineup.js";
 
 const round2 = (n) => Math.round(n * 100) / 100;
-const pickPlayer = (p) => p && { name: p.name, position: p.position, nflTeam: p.nflTeam, points: p.points };
+const pickPlayer = (p) => p && {
+  name: p.name, position: p.position, nflTeam: p.nflTeam, points: p.points,
+  ...(p.projected != null ? { projected: p.projected } : {}),
+  ...(p.statLine ? { statLine: p.statLine } : {}),
+};
 
 /** Bench vs starters for one team's roster. */
 export function analyzeTeam(roster, rosterSlots) {
@@ -75,7 +79,16 @@ export function weeklyAwards(teams) {
   )
     .sort((a, b) => b.shortfall - a.shortfall)
     .slice(0, 2)
-    .map(({ p, shortfall }) => ({ ...pickPlayer(p), team: p.team, projected: p.projected, shortfall: round2(shortfall) }));
+    .map(({ p, shortfall }) => ({ ...pickPlayer(p), team: p.team, projected: p.projected ?? null, shortfall: round2(shortfall) }));
+
+  // Biggest over-performers vs projection (started players), for color in the commentary.
+  const overachievers = hasPlayerPoints
+    ? allStarters
+        .filter((p) => p.projected != null)
+        .map((p) => ({ ...pickPlayer(p), team: p.team, overBy: round2(p.points - p.projected) }))
+        .sort((a, b) => b.overBy - a.overBy)
+        .slice(0, 3)
+    : [];
 
   const blunderTeam = hasPlayerPoints
     ? [...teams].sort((a, b) => b.analysis.pointsLeftOnBench - a.analysis.pointsLeftOnBench)[0]
@@ -91,6 +104,7 @@ export function weeklyAwards(teams) {
     },
     playerOfTheWeek: topPlayer && { ...pickPlayer(topPlayer), team: topPlayer.team },
     dudsOfTheWeek: duds,
+    overachievers,
     benchBlunder: !blunderTeam ? null : {
       team: blunderTeam.name,
       manager: blunderTeam.manager,
