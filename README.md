@@ -36,6 +36,14 @@ npm run build       # regenerate workflows/weekly-summary.pd.js
 Find your league keys with a test call to
 `https://fantasysports.yahooapis.com/fantasy/v2/users;use_login=1/games;game_keys=nfl/leagues?format=json`.
 
+## Step 0: capture real responses
+
+Paste `workflows/capture.pd.js` into a Pipedream Node.js code step, connect Yahoo, set
+`leagueKeys` to `nfl.l.234519` and `nfl.l.244399`, and click Test. The step returns raw
+responses (settings, teams, standings, scoreboards, transactions, every roster with player
+points) with emails/GUIDs scrubbed. Save them under `fixtures/` and the parsers get fixed
+against them.
+
 ## Not yet verified against real Yahoo data
 
 The parsers and fixtures were written from knowledge of Yahoo's response shape, not from
