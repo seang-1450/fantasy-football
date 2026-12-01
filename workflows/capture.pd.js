@@ -26,7 +26,8 @@ export default defineComponent({
     leagueKeys: {
       type: "string[]",
       label: "League keys",
-      description: "e.g. nfl.l.234519 and nfl.l.244399",
+      description: "e.g. nfl.l.234519. Leave empty to only list the leagues Yahoo says this account is in.",
+      optional: true,
     },
     week: {
       type: "integer",
@@ -52,8 +53,20 @@ export default defineComponent({
     };
 
     const out = {};
-    for (const key of this.leagueKeys) {
+
+    // Step 1: ask Yahoo which leagues this login can see. This shows the correct league keys
+    // and tells us whether the sign-in has fantasy permission at all.
+    out._whoAmI = {
+      nflLeagues: await get("users;use_login=1/games;game_keys=nfl/leagues"),
+      allGames: await get("users;use_login=1/games"),
+    };
+
+    for (const key of (this.leagueKeys ?? []).map((k) => k.trim()).filter(Boolean)) {
       const league = await get(`league/${key}`);
+      if (league?.error) {
+        out[key] = { league, note: "league lookup failed; skipping the rest for this league" };
+        continue;
+      }
       const meta = [].concat(league?.fantasy_content?.league ?? []).reduce((a, n) => Object.assign(a, n), {});
       const week = this.week ?? Math.max(Number(meta.current_week ?? 2) - 1, 1);
       const numTeams = Number(meta.num_teams ?? 0);
