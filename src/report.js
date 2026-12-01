@@ -33,7 +33,7 @@ function weeksText(ws) {
 }
 
 export function buildReport(raw, config = {}) {
-  const warnings = [];
+  const warnings = [...(raw.warnings ?? [])];
   const cfg = { ...DEFAULTS, ...config, playoff: { ...config.playoff } };
   const { week, meta, settings, matchups, standings, rosters, schedule } = raw;
   const transactions = transactionsInWeek(raw.transactions, matchups[0]?.weekStart, matchups[0]?.weekEnd);
@@ -54,7 +54,7 @@ export function buildReport(raw, config = {}) {
       const roster = rosters[t.key];
       const analysis = analyzeTeam(roster, settings.rosterSlots);
       const pts = points.get(t.key) ?? analysis.startersPoints;
-      if (Math.abs(pts - analysis.startersPoints) > 0.05) {
+      if (analysis.pointsAvailable && Math.abs(pts - analysis.startersPoints) > 0.05) {
         warnings.push(`${t.name}: scoreboard says ${pts} but starters sum to ${analysis.startersPoints} (stat corrections or a slot I don't recognise).`);
       }
       return { key: t.key, name: t.name, manager: t.manager, points: pts, roster, analysis };
@@ -62,7 +62,10 @@ export function buildReport(raw, config = {}) {
   const resultByKey = new Map(results.map((r) => [r.key, r]));
 
   if (!settings.rosterSlots.length) warnings.push("No roster slots found in league settings; perfect-lineup numbers are unreliable.");
-  if (!results.some((r) => r.roster.players.some((p) => p.projected !== null))) {
+  const allPlayerPoints = results.every((r) => r.analysis.pointsAvailable);
+  if (!allPlayerPoints) {
+    warnings.push("Player-level points are not available from this data source: bench analysis, perfect lineups, Player/Dud of the Week and waiver point totals are omitted (those fields are null). Team scores, standings, lineups, waiver costs and playoff odds are unaffected.");
+  } else if (!results.some((r) => r.roster.players.some((p) => p.projected !== null))) {
     warnings.push("No player projections in the data; 'Dud of the Week' uses lowest-scoring skill starters instead of projection misses.");
   }
 
@@ -131,8 +134,9 @@ export function buildReport(raw, config = {}) {
       benchOutscoredStarters: a.benchOutscoredStarters,
       perfectLineupScore: a.perfectScore,
       pointsLeftOnBench: a.pointsLeftOnBench,
-      perfectLineupBeatsOpponent: a.perfectScore > opp.points,
-      perfectLineupMargin: round2(a.perfectScore - opp.points),
+      perfectLineupBeatsOpponent: a.pointsAvailable ? a.perfectScore > opp.points : null,
+      perfectLineupMargin: a.pointsAvailable ? round2(a.perfectScore - opp.points) : null,
+      lineup: a.pointsAvailable ? undefined : { starters: a.starters, bench: a.bench },
       topBlunders: a.blunders.slice(0, 3),
       topStarters: a.topStarters,
     };
@@ -149,7 +153,7 @@ export function buildReport(raw, config = {}) {
         tied: m.isTied,
         margin: round2(Math.abs(x.points - y.points)),
         // true when the loser's perfect lineup would have beaten the winner's actual score
-        loserPerfectLineupFlipsResult: winner ? loser.analysis.perfectScore > winner.points : false,
+        loserPerfectLineupFlipsResult: winner && loser.analysis.pointsAvailable ? loser.analysis.perfectScore > winner.points : null,
         winner: slim(a, b),
         loser: slim(b, a),
       };

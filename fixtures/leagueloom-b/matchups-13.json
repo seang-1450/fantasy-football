@@ -1,0 +1,41 @@
+{
+  "week": 13,
+  "matchups": [
+    {
+      "week": 13,
+      "home": {
+        "teamId": "470.l.100002.t.1",
+        "teamName": "Cubicle Warriors",
+        "mine": false,
+        "points": 0,
+        "projectedPoints": 59.75
+      },
+      "away": {
+        "teamId": "470.l.100002.t.3",
+        "teamName": "Synergy FC",
+        "mine": false,
+        "points": 0,
+        "projectedPoints": 101.84
+      },
+      "final": false
+    },
+    {
+      "week": 13,
+      "home": {
+        "teamId": "470.l.100002.t.2",
+        "teamName": "Reply All",
+        "mine": false,
+        "points": 0,
+        "projectedPoints": 103.74
+      },
+      "away": {
+        "teamId": "470.l.100002.t.4",
+        "teamName": "Circle Back",
+        "mine": false,
+        "points": 0,
+        "projectedPoints": 90.73
+      },
+      "final": false
+    }
+  ]
+}

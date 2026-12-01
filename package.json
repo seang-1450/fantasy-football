@@ -13,7 +13,8 @@
     "preview": "node scripts/report.js --fixture league-a",
     "connect": "node --env-file=.env scripts/connect-yahoo.js",
     "capture": "node --env-file=.env scripts/capture.js",
-    "report": "node --env-file=.env scripts/report.js"
+    "report": "node --env-file=.env scripts/report.js",
+    "report:ll": "node scripts/report-leagueloom.js"
   },
   "dependencies": {
     "@pipedream/sdk": "^3.4.0"

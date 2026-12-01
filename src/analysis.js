@@ -10,6 +10,15 @@ export function analyzeTeam(roster, rosterSlots) {
   const players = roster.players;
   const starters = players.filter(isStarter);
   const bench = players.filter((p) => p.selected === "BN");
+  if (players.some((p) => typeof p.points !== "number")) {
+    // Player-level points unavailable (e.g. the data source only gives team totals).
+    const basic = (p) => ({ slot: p.selected, name: p.name, position: p.position, nflTeam: p.nflTeam });
+    return {
+      pointsAvailable: false, startersPoints: null, benchPoints: null, perfectScore: null,
+      pointsLeftOnBench: null, benchOutscoredStarters: null, blunders: [], topStarters: [],
+      perfectLineup: [], starters: starters.map(basic), bench: bench.map(basic),
+    };
+  }
   const startersPoints = round2(starters.reduce((s, p) => s + p.points, 0));
   const benchPoints = round2(bench.reduce((s, p) => s + p.points, 0));
   const perfect = perfectLineup(players, rosterSlots);
@@ -33,6 +42,7 @@ export function analyzeTeam(roster, rosterSlots) {
   blunders.sort((a, b) => b.gain - a.gain);
 
   return {
+    pointsAvailable: true,
     startersPoints,
     benchPoints,
     perfectScore: round2(perfect.score),
@@ -48,17 +58,18 @@ export function analyzeTeam(roster, rosterSlots) {
 
 /** Awards across the league. `teams` = [{key,name,manager,points,analysis,roster}] */
 export function weeklyAwards(teams) {
+  const hasPlayerPoints = teams.every((t) => t.analysis.pointsAvailable);
   const byPoints = [...teams].sort((a, b) => b.points - a.points);
   const top = byPoints[0];
   const allStarters = teams.flatMap((t) =>
     t.roster.players.filter(isStarter).map((p) => ({ ...p, team: t.name })),
   );
 
-  const topPlayer = [...allStarters].sort((a, b) => b.points - a.points)[0];
+  const topPlayer = hasPlayerPoints ? [...allStarters].sort((a, b) => b.points - a.points)[0] : null;
 
   // Dud: biggest shortfall vs projection when projections exist, else lowest-scoring skill starter.
   const hasProj = allStarters.some((p) => p.projected !== null);
-  const duds = (hasProj
+  const duds = !hasPlayerPoints ? [] : (hasProj
     ? allStarters.filter((p) => p.projected !== null).map((p) => ({ p, shortfall: p.projected - p.points }))
     : allStarters.filter((p) => ["QB", "RB", "WR", "TE"].includes(p.position)).map((p) => ({ p, shortfall: -p.points }))
   )
@@ -66,7 +77,9 @@ export function weeklyAwards(teams) {
     .slice(0, 2)
     .map(({ p, shortfall }) => ({ ...pickPlayer(p), team: p.team, projected: p.projected, shortfall: round2(shortfall) }));
 
-  const blunderTeam = [...teams].sort((a, b) => b.analysis.pointsLeftOnBench - a.analysis.pointsLeftOnBench)[0];
+  const blunderTeam = hasPlayerPoints
+    ? [...teams].sort((a, b) => b.analysis.pointsLeftOnBench - a.analysis.pointsLeftOnBench)[0]
+    : null;
 
   return {
     teamOfTheWeek: {
@@ -78,7 +91,7 @@ export function weeklyAwards(teams) {
     },
     playerOfTheWeek: topPlayer && { ...pickPlayer(topPlayer), team: topPlayer.team },
     dudsOfTheWeek: duds,
-    benchBlunder: {
+    benchBlunder: !blunderTeam ? null : {
       team: blunderTeam.name,
       manager: blunderTeam.manager,
       points: blunderTeam.points,
@@ -123,7 +136,8 @@ export function waiverReport(transactions, teams) {
     }
   }
 
-  const started = adds.filter((a) => a.status === "started");
+  const hasPlayerPoints = teams.every((t) => t.analysis.pointsAvailable);
+  const started = hasPlayerPoints ? adds.filter((a) => a.status === "started") : [];
   const taken = new Set();
   // Pick the best remaining candidate by score (higher wins); each add can win only one award.
   const award = (candidates, score) => {
@@ -140,8 +154,8 @@ export function waiverReport(transactions, teams) {
   const bestFreebie = award(started.filter((a) => a.costNum === 0), (a) => a.weekPoints);
   const bestBargain = award(started.filter((a) => a.costNum > 0 && a.weekPoints > 0), (a) => -(a.costNum / a.weekPoints));
   const rightCall = award(started.filter((a) => a.blunderSwap), (a) => a.blunderSwap.gain);
-  const worstPickup = award(adds.filter((a) => a.status !== "started" && a.costNum > 0), (a) => a.costNum * 1000 - (a.weekPoints ?? 0));
-  const overpay = award(adds.filter((a) => a.costNum > 0 && a.weekPoints > 0), (a) => a.costNum / a.weekPoints);
+  const worstPickup = award((hasPlayerPoints ? adds : []).filter((a) => a.status !== "started" && a.costNum > 0), (a) => a.costNum * 1000 - (a.weekPoints ?? 0));
+  const overpay = award((hasPlayerPoints ? adds : []).filter((a) => a.costNum > 0 && a.weekPoints > 0), (a) => a.costNum / a.weekPoints);
 
   const slim = (a) => a && { ...a, costPerPoint: a.weekPoints > 0 ? round2(a.costNum / a.weekPoints) : null };
 

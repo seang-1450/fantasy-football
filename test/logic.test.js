@@ -157,3 +157,76 @@ test("waiver costs: a $0 bid is not the same as a free-agent add", () => {
   assert.equal(w.adds.find((a) => a.added === "zero").cost, "$0");
   assert.equal(w.adds.find((a) => a.added === "fa").cost, "FA");
 });
+
+// ---------- LeagueLoom adapter ----------
+import { readFileSync } from "node:fs";
+import { adaptLeagueLoom, weekWindow } from "../src/leagueloom.js";
+
+const ll = (f) => JSON.parse(readFileSync(new URL(`../fixtures/leagueloom-a/${f}`, import.meta.url), "utf8"));
+const llInput = (extra = {}) => ({
+  leagueInfo: ll("league-info.json"), standings: ll("standings.json"), matchups: ll("matchups-12.json"),
+  future: { 13: ll("matchups-13.json"), 14: ll("matchups-14.json") }, transactions: ll("transactions.json"),
+  config: { lastRegularWeek: 14, divisions: { 1: "1", 2: "1", 3: "1", 4: "2", 5: "2", 6: "2" }, playoff: { teams: 4, useDivisions: true, wildCardBy: "points" } },
+  ...extra,
+});
+
+test("weekWindow matches Yahoo's Tuesday-Monday weeks (Week 12 = Nov 24-30, 2026)", () => {
+  assert.deepEqual(weekWindow(12), { weekStart: "2026-11-24", weekEnd: "2026-11-30" });
+});
+
+test("adapter without player points: team-level report works and says what is missing", () => {
+  const input = llInput();
+  const r = buildReport(adaptLeagueLoom(input), input.config);
+  assert.equal(r.matchups.length, 3);
+  assert.equal(r.playoffPicture.rows.length, 6);
+  assert.equal(r.awards.playerOfTheWeek, null);
+  assert.equal(r.awards.benchBlunder, null);
+  assert.equal(r.awards.teamOfTheWeek.team.length > 0, true);
+  assert.ok(r.warnings.some((w) => /Player-level points are not available/.test(w)));
+  assert.ok(r.matchups[0].winner.lineup.starters.length >= 9);
+  assert.equal(r.matchups[0].winner.perfectLineupScore, null);
+  // waiver costs still work: bid 3 -> $3, bid 0 -> $0, no bid (plain add) -> FA
+  const costs = Object.fromEntries(r.waivers.allAdds.map((a) => [a.added, a.cost]));
+  assert.ok(Object.values(costs).includes("$3") && Object.values(costs).includes("$0") && Object.values(costs).includes("FA"));
+  assert.equal(r.statCorrectionsThrough, "Thursday, Dec 3");
+});
+
+test("adapter with player points (by id) reproduces the Yahoo-shaped report's lineup math", async () => {
+  const pts = ll("player-points.json");
+  const input = llInput({ playerPoints: pts });
+  const withPts = buildReport(adaptLeagueLoom(input), input.config);
+  const yahoo = buildReport(await load("league-a", "461.l.100001"), input.config);
+  assert.deepEqual(withPts.warnings.filter((w) => /does not|scoreboard says|No points/.test(w)), []);
+  assert.deepEqual(withPts.matchups.map((m) => m.headline), yahoo.matchups.map((m) => m.headline));
+  assert.deepEqual(
+    withPts.matchups.map((m) => [m.winner.perfectLineupScore, m.loser.perfectLineupScore]),
+    yahoo.matchups.map((m) => [m.winner.perfectLineupScore, m.loser.perfectLineupScore]),
+  );
+  assert.equal(withPts.awards.benchBlunder.team, yahoo.awards.benchBlunder.team);
+});
+
+test("points keyed by player name work; typos and missing players are flagged", () => {
+  const byId = ll("player-points.json");
+  const names = Object.fromEntries(
+    ll("matchups-12.json").matchups.flatMap((m) => [m.home, m.away]).flatMap((t) => t.players.map((p) => [p.name, byId[p.playerId]])),
+  );
+  const ok = adaptLeagueLoom(llInput({ playerPoints: names }));
+  assert.equal(ok.warnings.some((w) => /typo|No points/.test(w)), false);
+
+  const bad = { ...names, "Nobody Real": 5 };
+  const firstName = Object.keys(names)[0];
+  delete bad[firstName];
+  const w = adaptLeagueLoom(llInput({ playerPoints: bad })).warnings.join(" ");
+  assert.match(w, /Nobody Real/);
+  assert.match(w, new RegExp(firstName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+});
+
+test("a wrong transcribed score is caught by the team-total check", () => {
+  const pts = { ...ll("player-points.json") };
+  const k = Object.keys(pts)[0];
+  const input = llInput({ playerPoints: { ...pts, [k]: pts[k] + 10 } });
+  const r = buildReport(adaptLeagueLoom(input), input.config);
+  // only fires if that player started; otherwise bench-only error cannot be detected by totals
+  const started = ll("matchups-12.json").matchups.flatMap((m) => [m.home, m.away]).flatMap((t) => t.players).find((p) => p.playerId === k)?.starter;
+  if (started) assert.ok(r.warnings.some((w) => /scoreboard says/.test(w)));
+});

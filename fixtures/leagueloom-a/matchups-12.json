@@ -1,0 +1,890 @@
+{
+  "week": 12,
+  "matchups": [
+    {
+      "week": 12,
+      "home": {
+        "teamId": "470.l.100001.t.1",
+        "teamName": "Gridiron Gang",
+        "mine": false,
+        "points": 81.35,
+        "projectedPoints": 78.91,
+        "players": [
+          {
+            "playerId": "461.p.1000",
+            "name": "Pat Mahoney",
+            "position": "QB",
+            "proTeam": "SF",
+            "slot": "BN",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1001",
+            "name": "Josh Allard",
+            "position": "QB",
+            "proTeam": "SF",
+            "slot": "QB",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1002",
+            "name": "Saquon Barkley",
+            "position": "RB",
+            "proTeam": "DET",
+            "slot": "RB",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1003",
+            "name": "Derrick Henrik",
+            "position": "RB",
+            "proTeam": "BUF",
+            "slot": "RB",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1004",
+            "name": "Jahmyr Gibbons",
+            "position": "RB",
+            "proTeam": "SF",
+            "slot": "BN",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1005",
+            "name": "Bijan Robson",
+            "position": "RB",
+            "proTeam": "DAL",
+            "slot": "BN",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1006",
+            "name": "Breece Hallman",
+            "position": "RB",
+            "proTeam": "MIA",
+            "slot": "W/R/T",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1007",
+            "name": "Ja'Marr Chase",
+            "position": "WR",
+            "proTeam": "BUF",
+            "slot": "WR",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1008",
+            "name": "Justin Jeffers",
+            "position": "WR",
+            "proTeam": "DAL",
+            "slot": "BN",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1009",
+            "name": "CeeDee Lambert",
+            "position": "WR",
+            "proTeam": "DAL",
+            "slot": "WR",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1010",
+            "name": "Puka Nacua",
+            "position": "WR",
+            "proTeam": "MIA",
+            "slot": "BN",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1011",
+            "name": "Amon-Ra Stone",
+            "position": "WR",
+            "proTeam": "MIA",
+            "slot": "BN",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1012",
+            "name": "Travis Kelcey",
+            "position": "TE",
+            "proTeam": "PHI",
+            "slot": "TE",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1013",
+            "name": "Sam LaPorta",
+            "position": "TE",
+            "proTeam": "SF",
+            "slot": "BN",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1014",
+            "name": "Justin Tucker",
+            "position": "K",
+            "proTeam": "MIA",
+            "slot": "K",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1015",
+            "name": "Steelers D",
+            "position": "DEF",
+            "proTeam": "NYJ",
+            "slot": "IR",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1016",
+            "name": "Ravens D",
+            "position": "DEF",
+            "proTeam": "SF",
+            "slot": "DEF",
+            "starter": true
+          }
+        ]
+      },
+      "away": {
+        "teamId": "470.l.100001.t.2",
+        "teamName": "Fourth & Long",
+        "mine": false,
+        "points": 102.27,
+        "projectedPoints": 99.2,
+        "players": [
+          {
+            "playerId": "461.p.1017",
+            "name": "Lamar Jacksen",
+            "position": "QB",
+            "proTeam": "DET",
+            "slot": "QB",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1018",
+            "name": "Jalen Hurtz",
+            "position": "QB",
+            "proTeam": "PHI",
+            "slot": "BN",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1019",
+            "name": "Kyren Wilbur",
+            "position": "RB",
+            "proTeam": "NYJ",
+            "slot": "RB",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1020",
+            "name": "Josh Jacobi",
+            "position": "RB",
+            "proTeam": "SF",
+            "slot": "W/R/T",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1021",
+            "name": "Alvin Kamarra",
+            "position": "RB",
+            "proTeam": "DET",
+            "slot": "BN",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1022",
+            "name": "Tony Pollard",
+            "position": "RB",
+            "proTeam": "NYJ",
+            "slot": "RB",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1023",
+            "name": "James Cookson",
+            "position": "RB",
+            "proTeam": "NYJ",
+            "slot": "BN",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1024",
+            "name": "Jaylen Waddle",
+            "position": "WR",
+            "proTeam": "DET",
+            "slot": "BN",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1025",
+            "name": "Drake Londonn",
+            "position": "WR",
+            "proTeam": "BUF",
+            "slot": "BN",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1026",
+            "name": "Garrett Wilsen",
+            "position": "WR",
+            "proTeam": "SF",
+            "slot": "BN",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1027",
+            "name": "Tyler Boyd",
+            "position": "WR",
+            "proTeam": "KC",
+            "slot": "WR",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1028",
+            "name": "Chris Olave",
+            "position": "WR",
+            "proTeam": "PHI",
+            "slot": "WR",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1029",
+            "name": "Brock Bowers",
+            "position": "TE",
+            "proTeam": "DAL",
+            "slot": "TE",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1030",
+            "name": "Trey McBride",
+            "position": "TE",
+            "proTeam": "DAL",
+            "slot": "BN",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1031",
+            "name": "Harrison Butkus",
+            "position": "K",
+            "proTeam": "PHI",
+            "slot": "K",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1032",
+            "name": "Eagles D",
+            "position": "DEF",
+            "proTeam": "MIA",
+            "slot": "IR",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1033",
+            "name": "Jets D",
+            "position": "DEF",
+            "proTeam": "DAL",
+            "slot": "DEF",
+            "starter": true
+          }
+        ]
+      },
+      "final": true,
+      "winner": "AWAY"
+    },
+    {
+      "week": 12,
+      "home": {
+        "teamId": "470.l.100001.t.3",
+        "teamName": "Blitz Krieg",
+        "mine": false,
+        "points": 117.3,
+        "projectedPoints": 113.78,
+        "players": [
+          {
+            "playerId": "461.p.1034",
+            "name": "Cam Warden",
+            "position": "QB",
+            "proTeam": "KC",
+            "slot": "BN",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1035",
+            "name": "Brock Purdue",
+            "position": "QB",
+            "proTeam": "DET",
+            "slot": "QB",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1036",
+            "name": "Rachaad Whitman",
+            "position": "RB",
+            "proTeam": "BUF",
+            "slot": "BN",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1037",
+            "name": "Zack Mooney",
+            "position": "RB",
+            "proTeam": "DET",
+            "slot": "RB",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1038",
+            "name": "Saquon Barkley",
+            "position": "RB",
+            "proTeam": "PHI",
+            "slot": "W/R/T",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1039",
+            "name": "Derrick Henrik",
+            "position": "RB",
+            "proTeam": "DAL",
+            "slot": "BN",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1040",
+            "name": "Jahmyr Gibbons",
+            "position": "RB",
+            "proTeam": "DAL",
+            "slot": "RB",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1041",
+            "name": "Nico Collins",
+            "position": "WR",
+            "proTeam": "KC",
+            "slot": "BN",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1042",
+            "name": "DK Metcalf",
+            "position": "WR",
+            "proTeam": "NYJ",
+            "slot": "WR",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1043",
+            "name": "Zay Flowers",
+            "position": "WR",
+            "proTeam": "SF",
+            "slot": "WR",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1044",
+            "name": "Rome Odunze",
+            "position": "WR",
+            "proTeam": "BUF",
+            "slot": "BN",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1045",
+            "name": "Jordan Addison",
+            "position": "WR",
+            "proTeam": "PHI",
+            "slot": "BN",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1046",
+            "name": "Mark Andrews",
+            "position": "TE",
+            "proTeam": "MIA",
+            "slot": "TE",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1047",
+            "name": "George Kittle",
+            "position": "TE",
+            "proTeam": "NYJ",
+            "slot": "BN",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1048",
+            "name": "Brandon Aubrey",
+            "position": "K",
+            "proTeam": "MIA",
+            "slot": "K",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1049",
+            "name": "Cowboys D",
+            "position": "DEF",
+            "proTeam": "DAL",
+            "slot": "DEF",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1050",
+            "name": "Vikings D",
+            "position": "DEF",
+            "proTeam": "PHI",
+            "slot": "IR",
+            "starter": false
+          }
+        ]
+      },
+      "away": {
+        "teamId": "470.l.100001.t.4",
+        "teamName": "Hail Mary Hopefuls",
+        "mine": false,
+        "points": 122.4,
+        "projectedPoints": 118.73,
+        "players": [
+          {
+            "playerId": "461.p.1051",
+            "name": "Pat Mahoney",
+            "position": "QB",
+            "proTeam": "KC",
+            "slot": "QB",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1052",
+            "name": "Josh Allard",
+            "position": "QB",
+            "proTeam": "BUF",
+            "slot": "BN",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1053",
+            "name": "Bijan Robson",
+            "position": "RB",
+            "proTeam": "PHI",
+            "slot": "BN",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1054",
+            "name": "Breece Hallman",
+            "position": "RB",
+            "proTeam": "PHI",
+            "slot": "RB",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1055",
+            "name": "Kyren Wilbur",
+            "position": "RB",
+            "proTeam": "PHI",
+            "slot": "W/R/T",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1056",
+            "name": "Josh Jacobi",
+            "position": "RB",
+            "proTeam": "DAL",
+            "slot": "BN",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1057",
+            "name": "Alvin Kamarra",
+            "position": "RB",
+            "proTeam": "SF",
+            "slot": "RB",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1058",
+            "name": "Tank Dellinger",
+            "position": "WR",
+            "proTeam": "DET",
+            "slot": "BN",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1059",
+            "name": "Ja'Marr Chase",
+            "position": "WR",
+            "proTeam": "MIA",
+            "slot": "BN",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1060",
+            "name": "Justin Jeffers",
+            "position": "WR",
+            "proTeam": "KC",
+            "slot": "BN",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1061",
+            "name": "CeeDee Lambert",
+            "position": "WR",
+            "proTeam": "DET",
+            "slot": "WR",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1062",
+            "name": "Puka Nacua",
+            "position": "WR",
+            "proTeam": "KC",
+            "slot": "WR",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1063",
+            "name": "Dalton Kincaid",
+            "position": "TE",
+            "proTeam": "NYJ",
+            "slot": "BN",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1064",
+            "name": "Jake Ferguson",
+            "position": "TE",
+            "proTeam": "PHI",
+            "slot": "TE",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1065",
+            "name": "Cam Little",
+            "position": "K",
+            "proTeam": "SF",
+            "slot": "K",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1066",
+            "name": "Bills D",
+            "position": "DEF",
+            "proTeam": "DAL",
+            "slot": "DEF",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1067",
+            "name": "Bears D",
+            "position": "DEF",
+            "proTeam": "MIA",
+            "slot": "IR",
+            "starter": false
+          }
+        ]
+      },
+      "final": true,
+      "winner": "AWAY"
+    },
+    {
+      "week": 12,
+      "home": {
+        "teamId": "470.l.100001.t.5",
+        "teamName": "Punt Gods",
+        "mine": false,
+        "points": 94.01,
+        "projectedPoints": 91.19,
+        "players": [
+          {
+            "playerId": "461.p.1068",
+            "name": "Lamar Jacksen",
+            "position": "QB",
+            "proTeam": "MIA",
+            "slot": "QB",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1069",
+            "name": "Jalen Hurtz",
+            "position": "QB",
+            "proTeam": "MIA",
+            "slot": "BN",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1070",
+            "name": "Tony Pollard",
+            "position": "RB",
+            "proTeam": "DAL",
+            "slot": "BN",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1071",
+            "name": "James Cookson",
+            "position": "RB",
+            "proTeam": "NYJ",
+            "slot": "BN",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1072",
+            "name": "Rachaad Whitman",
+            "position": "RB",
+            "proTeam": "SF",
+            "slot": "BN",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1073",
+            "name": "Zack Mooney",
+            "position": "RB",
+            "proTeam": "KC",
+            "slot": "RB",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1074",
+            "name": "Saquon Barkley",
+            "position": "RB",
+            "proTeam": "BUF",
+            "slot": "RB",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1075",
+            "name": "Amon-Ra Stone",
+            "position": "WR",
+            "proTeam": "BUF",
+            "slot": "BN",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1076",
+            "name": "Jaylen Waddle",
+            "position": "WR",
+            "proTeam": "MIA",
+            "slot": "BN",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1077",
+            "name": "Drake Londonn",
+            "position": "WR",
+            "proTeam": "KC",
+            "slot": "WR",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1078",
+            "name": "Garrett Wilsen",
+            "position": "WR",
+            "proTeam": "DAL",
+            "slot": "W/R/T",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1079",
+            "name": "Tyler Boyd",
+            "position": "WR",
+            "proTeam": "PHI",
+            "slot": "WR",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1080",
+            "name": "Travis Kelcey",
+            "position": "TE",
+            "proTeam": "DAL",
+            "slot": "TE",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1081",
+            "name": "Sam LaPorta",
+            "position": "TE",
+            "proTeam": "BUF",
+            "slot": "BN",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1082",
+            "name": "Jake Moody",
+            "position": "K",
+            "proTeam": "DET",
+            "slot": "K",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1083",
+            "name": "Lions D",
+            "position": "DEF",
+            "proTeam": "NYJ",
+            "slot": "IR",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1084",
+            "name": "49ers D",
+            "position": "DEF",
+            "proTeam": "PHI",
+            "slot": "DEF",
+            "starter": true
+          }
+        ]
+      },
+      "away": {
+        "teamId": "470.l.100001.t.6",
+        "teamName": "Touchdown Jesus",
+        "mine": false,
+        "points": 102.2,
+        "projectedPoints": 99.13,
+        "players": [
+          {
+            "playerId": "461.p.1085",
+            "name": "Cam Warden",
+            "position": "QB",
+            "proTeam": "PHI",
+            "slot": "BN",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1086",
+            "name": "Brock Purdue",
+            "position": "QB",
+            "proTeam": "DET",
+            "slot": "QB",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1087",
+            "name": "Derrick Henrik",
+            "position": "RB",
+            "proTeam": "DAL",
+            "slot": "BN",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1088",
+            "name": "Jahmyr Gibbons",
+            "position": "RB",
+            "proTeam": "PHI",
+            "slot": "BN",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1089",
+            "name": "Bijan Robson",
+            "position": "RB",
+            "proTeam": "MIA",
+            "slot": "RB",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1090",
+            "name": "Breece Hallman",
+            "position": "RB",
+            "proTeam": "MIA",
+            "slot": "BN",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1091",
+            "name": "Kyren Wilbur",
+            "position": "RB",
+            "proTeam": "KC",
+            "slot": "RB",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1092",
+            "name": "Chris Olave",
+            "position": "WR",
+            "proTeam": "KC",
+            "slot": "WR",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1093",
+            "name": "Nico Collins",
+            "position": "WR",
+            "proTeam": "DAL",
+            "slot": "W/R/T",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1094",
+            "name": "DK Metcalf",
+            "position": "WR",
+            "proTeam": "NYJ",
+            "slot": "BN",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1095",
+            "name": "Zay Flowers",
+            "position": "WR",
+            "proTeam": "PHI",
+            "slot": "WR",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1096",
+            "name": "Rome Odunze",
+            "position": "WR",
+            "proTeam": "PHI",
+            "slot": "BN",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1097",
+            "name": "Brock Bowers",
+            "position": "TE",
+            "proTeam": "KC",
+            "slot": "BN",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1098",
+            "name": "Trey McBride",
+            "position": "TE",
+            "proTeam": "BUF",
+            "slot": "TE",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1099",
+            "name": "Tyler Bass",
+            "position": "K",
+            "proTeam": "SF",
+            "slot": "K",
+            "starter": true
+          },
+          {
+            "playerId": "461.p.1100",
+            "name": "Steelers D",
+            "position": "DEF",
+            "proTeam": "DAL",
+            "slot": "IR",
+            "starter": false
+          },
+          {
+            "playerId": "461.p.1101",
+            "name": "Ravens D",
+            "position": "DEF",
+            "proTeam": "PHI",
+            "slot": "DEF",
+            "starter": true
+          }
+        ]
+      },
+      "final": true,
+      "winner": "AWAY"
+    }
+  ]
+}

@@ -63,6 +63,17 @@ the data, leave it out.
   force one.
 - Vary sentence structure; do not open every paragraph the same way.
 
+## When data is missing
+
+- A `null` award means skip that table row. If `awards.playerOfTheWeek`, `dudsOfTheWeek` and
+  `benchBlunder` are null/empty, the data had no player-level points: write each matchup
+  paragraph from scores, margin, records, seeds and playoff odds, plus the lineups
+  (`winner.lineup` / `loser.lineup`) and waiver moves with their costs. Do not invent
+  player scores or bench stories.
+- Waiver table without points: list `waivers.allAdds` (team, move, cost, status of
+  started/bench) and leave the Wk Pts and Verdict columns out.
+- If `playoffPicture` is null, skip the table.
+
 ## Rules
 
 - Bold only the single most important fact in a paragraph.

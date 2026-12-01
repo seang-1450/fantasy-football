@@ -1,0 +1,48 @@
+// Build the weekly report from LeagueLoom connector output saved as JSON files in a folder.
+//   node scripts/report-leagueloom.js <dir> --league 470.l.244399 [--points player-points.json]
+// <dir> must contain: league-info.json, standings.json, transactions.json,
+//   matchups-<week>.json (report week, include_players=true) and matchups-<w>.json for later weeks.
+// Optional: player-points.json = { "<playerId>": points } for the report week.
+import { readFileSync, readdirSync, existsSync, writeFileSync, mkdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+import { adaptLeagueLoom } from "../src/leagueloom.js";
+import { buildPrompt, buildReport } from "../src/report.js";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const args = process.argv.slice(2);
+const dir = path.resolve(args[0] ?? "");
+const flag = (n) => args[args.indexOf(`--${n}`) + 1];
+const leagueKey = flag("league");
+const read = (f) => JSON.parse(readFileSync(path.join(dir, f), "utf8"));
+if (!args[0] || !leagueKey) {
+  console.error("Usage: report-leagueloom.js <dir> --league <leagueKey> [--points file.json]");
+  process.exit(1);
+}
+
+const config = JSON.parse(readFileSync(path.join(root, "config", "leagues.json"), "utf8"))[leagueKey] ?? {};
+const weeks = readdirSync(dir).map((f) => f.match(/^matchups-(\d+)\.json$/)?.[1]).filter(Boolean).map(Number).sort((a, b) => a - b);
+// The report week is the one whose matchups include player lineups.
+const reportWeek = weeks.find((w) => read(`matchups-${w}.json`).matchups?.[0]?.home?.players);
+if (reportWeek === undefined) throw new Error("No matchups-<week>.json with include_players data found.");
+
+const future = Object.fromEntries(weeks.filter((w) => w > reportWeek).map((w) => [w, read(`matchups-${w}.json`)]));
+const pointsFile = flag("points");
+const raw = adaptLeagueLoom({
+  leagueInfo: read("league-info.json"),
+  standings: read("standings.json"),
+  matchups: read(`matchups-${reportWeek}.json`),
+  future,
+  transactions: read("transactions.json"),
+  playerPoints: pointsFile ? JSON.parse(readFileSync(path.resolve(pointsFile), "utf8")) : null,
+  config,
+});
+
+const report = buildReport(raw, config);
+const slug = report.league.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+mkdirSync(path.join(root, "out"), { recursive: true });
+const base = path.join(root, "out", `${slug}-week-${report.week}`);
+writeFileSync(`${base}.json`, JSON.stringify(report, null, 2) + "\n");
+writeFileSync(`${base}-prompt.md`, buildPrompt(readFileSync(path.join(root, "prompts", "weekly-report.md"), "utf8"), report));
+console.log(`${report.league.name}, week ${report.week}\n  data:   out/${slug}-week-${report.week}.json\n  prompt: out/${slug}-week-${report.week}-prompt.md`);
+for (const w of report.warnings) console.log(`  warning: ${w}`);

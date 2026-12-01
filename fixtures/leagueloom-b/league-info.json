@@ -1,0 +1,61 @@
+{
+  "league": {
+    "provider": "yahoo",
+    "leagueId": "470.l.100002",
+    "name": "Office League",
+    "sport": "NFL",
+    "season": "2026",
+    "teams": [
+      {
+        "teamId": "470.l.100002.t.1",
+        "name": "Cubicle Warriors",
+        "owners": [
+          "Gray"
+        ],
+        "mine": false
+      },
+      {
+        "teamId": "470.l.100002.t.2",
+        "name": "Reply All",
+        "owners": [
+          "Harper"
+        ],
+        "mine": false
+      },
+      {
+        "teamId": "470.l.100002.t.3",
+        "name": "Synergy FC",
+        "owners": [
+          "Indy"
+        ],
+        "mine": false
+      },
+      {
+        "teamId": "470.l.100002.t.4",
+        "name": "Circle Back",
+        "owners": [
+          "Jules"
+        ],
+        "mine": false
+      }
+    ],
+    "rules": {
+      "startingSlots": {
+        "QB": 1,
+        "RB": 2,
+        "WR": 2,
+        "TE": 1,
+        "W/R/T": 1,
+        "DEF": 1
+      },
+      "benchSize": 4,
+      "irSize": 1,
+      "waiverType": "FAAB",
+      "playoffTeams": 2
+    },
+    "extra": {
+      "Teams": 4,
+      "Current week": 13
+    }
+  }
+}

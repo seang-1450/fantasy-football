@@ -24,7 +24,24 @@ my own computer; the weekly report text is written by pasting the data plus
 
 Needs Node 20.6+. Run `npm install` once.
 
-## Weekly flow
+## Weekly flow with the LeagueLoom connector (current plan)
+
+Yahoo's API approval is pending, so the data comes from the LeagueLoom connector (league
+info, standings, matchups with lineups, transactions with FAAB bids). It has no per-player
+points, so those come from the Yahoo matchup pages (screenshots, or Claude in Chrome /
+Cowork reading them while you are logged in).
+
+1. In a Claude session with LeagueLoom connected, fetch for the league: `league-info.json`,
+   `standings.json`, `transactions.json`, `matchups-<week>.json` (include players) and the
+   later regular-season weeks' `matchups-<w>.json` into a folder.
+2. Make `player-points.json` as `{ "Player Name": points }` for the week.
+3. `node scripts/report-leagueloom.js <folder> --league 470.l.244399 --points player-points.json`
+4. Paste `out/<league>-week-N-prompt.md` into Claude for the PDF. Read the `warnings` first;
+   a "scoreboard says X but starters sum to Y" warning means a points transcription error.
+
+Without step 2 the report still works but skips bench/perfect-lineup/player awards.
+
+## Weekly flow with the Yahoo API (once approved)
 
 ```bash
 npm run report -- 470.l.234519          # live (needs Yahoo API access; see setup below)

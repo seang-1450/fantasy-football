@@ -1,0 +1,134 @@
+{
+  "transactions": [
+    {
+      "provider": "yahoo",
+      "id": "470.l.100002.tr.301",
+      "type": "WAIVER",
+      "status": "COMPLETE",
+      "teamId": "470.l.100002.t.1",
+      "teamName": "Cubicle Warriors",
+      "items": [
+        {
+          "action": "WAIVER",
+          "player": {
+            "id": "461.p.1014",
+            "name": "Steelers D",
+            "position": "DEF",
+            "proTeam": "PHI"
+          },
+          "toTeamId": "470.l.100002.t.1",
+          "toTeamName": "Cubicle Warriors",
+          "bid": 3
+        },
+        {
+          "action": "DROP",
+          "player": {
+            "id": "461.p.1034",
+            "name": "Rachaad Whitman",
+            "position": "RB",
+            "proTeam": "DET"
+          },
+          "fromTeamId": "470.l.100002.t.1",
+          "fromTeamName": "Cubicle Warriors"
+        }
+      ],
+      "timestamp": 1795615320000,
+      "date": "2026-11-25T14:02:00Z"
+    },
+    {
+      "provider": "yahoo",
+      "id": "470.l.100002.tr.302",
+      "type": "WAIVER",
+      "status": "COMPLETE",
+      "teamId": "470.l.100002.t.2",
+      "teamName": "Reply All",
+      "items": [
+        {
+          "action": "WAIVER",
+          "player": {
+            "id": "461.p.1017",
+            "name": "Jalen Hurtz",
+            "position": "QB",
+            "proTeam": "DAL"
+          },
+          "toTeamId": "470.l.100002.t.2",
+          "toTeamName": "Reply All",
+          "bid": 0
+        }
+      ],
+      "timestamp": 1795684200000,
+      "date": "2026-11-26T09:10:00Z"
+    },
+    {
+      "provider": "yahoo",
+      "id": "470.l.100002.tr.303",
+      "type": "WAIVER",
+      "status": "COMPLETE",
+      "teamId": "470.l.100002.t.3",
+      "teamName": "Synergy FC",
+      "items": [
+        {
+          "action": "WAIVER",
+          "player": {
+            "id": "461.p.1046",
+            "name": "Cowboys D",
+            "position": "DEF",
+            "proTeam": "MIA"
+          },
+          "toTeamId": "470.l.100002.t.3",
+          "toTeamName": "Synergy FC",
+          "bid": 6
+        }
+      ],
+      "timestamp": 1795922100000,
+      "date": "2026-11-29T03:15:00Z"
+    },
+    {
+      "provider": "yahoo",
+      "id": "470.l.100002.tr.290",
+      "type": "ADD",
+      "status": "COMPLETE",
+      "teamId": "470.l.100002.t.3",
+      "teamName": "Synergy FC",
+      "items": [
+        {
+          "action": "ADD",
+          "player": {
+            "id": "461.p.1033",
+            "name": "Brock Purdue",
+            "position": "QB",
+            "proTeam": "DAL"
+          },
+          "toTeamId": "470.l.100002.t.3",
+          "toTeamName": "Synergy FC"
+        }
+      ],
+      "timestamp": 1794312000000,
+      "date": "2026-11-10T12:00:00Z"
+    },
+    {
+      "provider": "yahoo",
+      "id": "470.l.100002.tr.304",
+      "type": "ADD",
+      "status": "COMPLETE",
+      "teamId": "470.l.100002.t.1",
+      "teamName": "Cubicle Warriors",
+      "items": [
+        {
+          "action": "ADD",
+          "player": {
+            "id": "461.p.1012",
+            "name": "Travis Kelcey",
+            "position": "TE",
+            "proTeam": "MIA"
+          },
+          "toTeamId": "470.l.100002.t.1",
+          "toTeamName": "Cubicle Warriors"
+        }
+      ],
+      "timestamp": 1795777200000,
+      "date": "2026-11-27T11:00:00Z"
+    }
+  ],
+  "count": 5
+}

@@ -208,5 +208,53 @@ for (const L of leagues) {
       ])) },
     ])),
   }));
+
+  // ---- LeagueLoom connector-shaped output (no per-player points, as for Yahoo) ----
+  const llDir = `leagueloom-${L.dir.replace("league-", "")}`;
+  const llId = (t) => `470.l.${L.leagueId}.t.${t}`;
+  const llPlayer = (p) => ({ playerId: p.key, name: p.name, position: p.position, proTeam: p.nfl });
+  const side = (t, withPlayers) => ({
+    teamId: llId(t.id), teamName: t.name, mine: false,
+    points: withPlayers ? teamPts[t.id] : 0, projectedPoints: r2(teamPts[t.id] * 0.97),
+    ...(withPlayers ? { players: rosters.get(t.id).map((p) => ({ ...llPlayer(p), slot: p.selected, starter: !["BN", "IR"].includes(p.selected) })) } : {}),
+  });
+  out(llDir, "league-info.json", { league: {
+    provider: "yahoo", leagueId: `470.l.${L.leagueId}`, name: L.name, sport: "NFL", season: L.season,
+    teams: L.teams.map((t) => ({ teamId: llId(t.id), name: t.name, owners: [t.manager], mine: false })),
+    rules: {
+      startingSlots: Object.fromEntries(L.slots.filter(([p]) => !["BN", "IR"].includes(p)).map(([p, c]) => [p, c])),
+      benchSize: L.slots.find(([p]) => p === "BN")[1], irSize: L.slots.find(([p]) => p === "IR")?.[1] ?? 0,
+      waiverType: "FAAB", playoffTeams: L.playoffTeams,
+    },
+    extra: { Teams: L.teams.length, "Current week": L.week + 1 },
+  } });
+  out(llDir, "standings.json", { standings: ranked.map((t, i) => ({
+    rank: i + 1, teamId: llId(t.id), teamName: t.name, mine: false, wins: t.w, losses: t.l, ties: 0,
+    winPct: r2(t.w / (t.w + t.l)), pointsFor: ptsFor[t.id], pointsAgainst: r2(ptsFor[t.id] - 40), faabRemaining: 50,
+  })) });
+  for (const [wk, pairs] of Object.entries(L.pairs)) {
+    const played = Number(wk) === L.week;
+    out(llDir, `matchups-${wk}.json`, { week: Number(wk), matchups: pairs.map(([a, b]) => ({
+      week: Number(wk), home: side(team(a), played), away: side(team(b), played),
+      final: played, ...(played ? { winner: teamPts[a] >= teamPts[b] ? "HOME" : "AWAY" } : {}),
+    })) });
+  }
+  out(llDir, "transactions.json", { transactions: txs.map((tx) => {
+    const isWaiver = tx.faab !== null;
+    return {
+      provider: "yahoo", id: `470.l.${L.leagueId}.tr.${tx.id}`, type: isWaiver ? "WAIVER" : "ADD", status: "COMPLETE",
+      teamId: llId(tx.players[0].team), teamName: team(tx.players[0].team).name,
+      items: tx.players.map((a) => ({
+        action: a.action === "add" ? (isWaiver ? "WAIVER" : "ADD") : "DROP",
+        player: { id: a.p.key, name: a.p.name, position: a.p.position, proTeam: a.p.nfl },
+        ...(a.action === "add"
+          ? { toTeamId: llId(a.team), toTeamName: team(a.team).name, ...(isWaiver ? { bid: tx.faab } : {}) }
+          : { fromTeamId: llId(a.team), fromTeamName: team(a.team).name }),
+      })),
+      timestamp: Date.parse(tx.ts), date: tx.ts,
+    };
+  }), count: txs.length });
+  out(llDir, "player-points.json", Object.fromEntries(L.teams.flatMap((t) => rosters.get(t.id).map((p) => [p.key, p.points]))));
+
 }
 console.log("Wrote fixtures/ for", leagues.map((l) => l.dir).join(", "));

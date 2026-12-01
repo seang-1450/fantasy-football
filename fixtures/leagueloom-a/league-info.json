@@ -1,0 +1,78 @@
+{
+  "league": {
+    "provider": "yahoo",
+    "leagueId": "470.l.100001",
+    "name": "Sunday Funday League",
+    "sport": "NFL",
+    "season": "2026",
+    "teams": [
+      {
+        "teamId": "470.l.100001.t.1",
+        "name": "Gridiron Gang",
+        "owners": [
+          "Alex"
+        ],
+        "mine": false
+      },
+      {
+        "teamId": "470.l.100001.t.2",
+        "name": "Fourth & Long",
+        "owners": [
+          "Blake"
+        ],
+        "mine": false
+      },
+      {
+        "teamId": "470.l.100001.t.3",
+        "name": "Blitz Krieg",
+        "owners": [
+          "Casey"
+        ],
+        "mine": false
+      },
+      {
+        "teamId": "470.l.100001.t.4",
+        "name": "Hail Mary Hopefuls",
+        "owners": [
+          "Drew"
+        ],
+        "mine": false
+      },
+      {
+        "teamId": "470.l.100001.t.5",
+        "name": "Punt Gods",
+        "owners": [
+          "Eli"
+        ],
+        "mine": false
+      },
+      {
+        "teamId": "470.l.100001.t.6",
+        "name": "Touchdown Jesus",
+        "owners": [
+          "Finn"
+        ],
+        "mine": false
+      }
+    ],
+    "rules": {
+      "startingSlots": {
+        "QB": 1,
+        "RB": 2,
+        "WR": 2,
+        "TE": 1,
+        "W/R/T": 1,
+        "K": 1,
+        "DEF": 1
+      },
+      "benchSize": 5,
+      "irSize": 1,
+      "waiverType": "FAAB",
+      "playoffTeams": 4
+    },
+    "extra": {
+      "Teams": 6,
+      "Current week": 13
+    }
+  }
+}
