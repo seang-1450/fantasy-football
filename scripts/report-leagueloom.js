@@ -2,13 +2,14 @@
 //   node scripts/report-leagueloom.js <dir> --league 470.l.244399 [--points player-points.json]
 // <dir> must contain: league-info.json, standings.json, transactions.json,
 //   matchups-<week>.json (report week; include_players=true gives lineups) and matchups-<w>.json for later weeks.
-// Optional: division-records.json ({teamNumber:[W,L,T]}) and standings-extras.json ({teamNumber:{streak,moves}}) from
+// Optional: standings-page.json (output of the yahoo-fantasy-standings-json skill), or the older division-records.json ({teamNumber:[W,L,T]}) and standings-extras.json ({teamNumber:{streak,moves}}) from
 //   Yahoo's standings page. Optional: player-points.json = { "<playerId>": points } for the report week.
 import { readFileSync, readdirSync, existsSync, writeFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { adaptLeagueLoom } from "../src/leagueloom.js";
 import { buildPrompt, buildReport } from "../src/report.js";
+import { checkStandingsPage, fromStandingsPage } from "../src/standings-page.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -35,6 +36,14 @@ const weeks = readdirSync(dir).map((f) => f.match(/^matchups-(\d+)\.json$/)?.[1]
 const reportWeek = weeks.filter((w) => read(`matchups-${w}.json`).matchups?.some((m) => m.final)).at(-1);
 if (reportWeek === undefined) throw new Error("No matchups-<week>.json with final games found.");
 
+// Optional standings page data (yahoo-fantasy-standings-json skill): streaks, moves, division records.
+const has = (f) => existsSync(path.join(dir, f));
+const page = has("standings-page.json") ? read("standings-page.json") : null;
+const fromPage = page ? fromStandingsPage(page) : {};
+const pageWarnings = page
+  ? checkStandingsPage(page, { leagueInfo: read("league-info.json"), standings: read("standings.json"), configDivisions: config.divisions })
+  : [];
+
 const future = Object.fromEntries(weeks.filter((w) => w > reportWeek).map((w) => [w, read(`matchups-${w}.json`)]));
 const pointsFile = flag("points");
 const raw = adaptLeagueLoom({
@@ -43,13 +52,14 @@ const raw = adaptLeagueLoom({
   matchups: read(`matchups-${reportWeek}.json`),
   future,
   transactions: read("transactions.json"),
-  divisionRecords: existsSync(path.join(dir, "division-records.json")) ? read("division-records.json") : null,
-  standingsExtras: existsSync(path.join(dir, "standings-extras.json")) ? read("standings-extras.json") : null,
+  divisionRecords: has("division-records.json") ? read("division-records.json") : (fromPage.divisionRecords ?? null),
+  standingsExtras: has("standings-extras.json") ? read("standings-extras.json") : (fromPage.standingsExtras ?? null),
   playerPoints: pointsFile ? loadPoints(path.resolve(pointsFile)).players : null,
   config,
 });
 
 const report = buildReport(raw, config);
+report.warnings.push(...pageWarnings);
 const slug = report.league.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 mkdirSync(path.join(root, "out"), { recursive: true });
 const base = path.join(root, "out", `${slug}-week-${report.week}`);

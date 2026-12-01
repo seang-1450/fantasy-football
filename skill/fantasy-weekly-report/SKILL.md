@@ -71,13 +71,15 @@ or transcribe screenshots, producing the same shape.
 Ask the user to **upload** the JSON as a file rather than pasting a large block (an upload lands
 in the sandbox, so nothing has to be retyped).
 
-**Standings extras.** Ask for these two small files per league (the second prompt in
-`references/chrome-capture.md` produces them):
-- `standings-extras.json`: each team's `{streak, moves}`
-- `division-records.json`: each team's within-division record
+**Standings page.** If the user's `yahoo-fantasy-standings-json` skill is available, run it for
+each league. It returns streaks, move counts, division records and division names for every team;
+save its JSON as `data/<folder>/standings-page.json`. The build step cross-checks it against the
+connector's standings (team names, record, points for, division grouping) and adds a warning for
+anything that doesn't line up. If that skill isn't available, use the second prompt in
+`references/chrome-capture.md`, which returns the same shape.
 
 Without `player-points.json` the report still works but skips bench stories, perfect lineups,
-Player/Dud of the Week and waiver point totals; say so. Without the two standings files it skips
+Player/Dud of the Week and waiver point totals; say so. Without the standings page it skips
 streaks, move counts and the division-record tiebreak inputs.
 
 ## 4. Verify before building anything

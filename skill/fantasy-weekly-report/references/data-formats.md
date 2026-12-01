@@ -57,6 +57,12 @@ A bare number also works (`"40901": 23.7`). Use ids as in `470.p.<id>`, or the p
 
 `bench-totals.json` (only if not inside the combined file): `{"Hammer Time":42.40,"Let James Cook":59.02}`
 
-`standings-extras.json`: `{"11":{"streak":"W-12","moves":17}}`
-
-`division-records.json`: `{"11":[4,0,0]}` (wins, losses, ties within the division)
+`standings-page.json`: output of the `yahoo-fantasy-standings-json` skill
+```json
+{"leagueId":"244399","lastUpdate":"Tue Dec 01 03:00am EST",
+ "teams":{"11":{"name":"Hammer Time","division":"Flush","rank":1,"record":[12,0,0],
+                "divisionRecord":[4,0,0],"pointsFor":1620.46,"pointsAgainst":1103.7,
+                "streak":"W-12","moves":17,"waiverBudget":35,"waiverPriority":4}}}
+```
+(The older `standings-extras.json` `{"11":{"streak":"W-12","moves":17}}` and
+`division-records.json` `{"11":[4,0,0]}` still work and take priority if present.)

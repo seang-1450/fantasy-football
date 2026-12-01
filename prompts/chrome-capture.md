@@ -27,13 +27,19 @@ bench table, keyed by team name:
 { "Hammer Time": 42.40 }
 ```
 
-## 2. Standings extras (one per league)
+## 2. Standings page (one per league)
+
+If you have the `yahoo-fantasy-standings-json` skill, use that. Fallback prompt:
 
 ```text
-Open the Standings page of my Yahoo Fantasy Football league (league LEAGUE_ID). For every team return
-the team number (the number at the end of its team URL), its Streak (e.g. "W-9") and its Moves count,
-and its Div record (W-L-T within division). Return ONLY two JSON objects:
-{ "11": { "streak": "W-12", "moves": 17 } }
-{ "11": [4, 0, 0] }
-Do not guess; use null for anything unreadable.
+Open the Standings page of my Yahoo Fantasy Football league (league LEAGUE_ID), the Standings tab with
+"Current Standings". For every team return its team number (the number at the end of its team link), name,
+division (the heading row above it, if the league has divisions), rank, record [W, L, T], division record
+[W, L, T], points for, points against, streak (e.g. "W-9"), moves, waiver budget and waiver priority.
+Return ONLY JSON like:
+{ "leagueId": "244399", "lastUpdate": "<the 'Last standings update' text>",
+  "teams": { "11": { "name": "Hammer Time", "division": "Flush", "rank": 1, "record": [12,0,0],
+    "divisionRecord": [4,0,0], "pointsFor": 1620.46, "pointsAgainst": 1103.70, "streak": "W-12",
+    "moves": 17, "waiverBudget": 35, "waiverPriority": 4 } } }
+Do not guess; use null for anything unreadable and tell me which.
 ```

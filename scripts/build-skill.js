@@ -17,16 +17,25 @@ cp(`skill/${name}/references/data-formats.md`, "references/data-formats.md");
 cp("prompts/weekly-report.md", "references/report-spec.md"); // single source of truth
 cp("prompts/chrome-capture.md", "references/chrome-capture.md");
 
-for (const f of ["analysis", "lineup", "playoffs", "report", "leagueloom"]) cp(`src/${f}.js`, `app/src/${f}.js`);
+for (const f of ["analysis", "lineup", "playoffs", "report", "leagueloom", "standings-page"]) cp(`src/${f}.js`, `app/src/${f}.js`);
 for (const f of ["report-leagueloom", "verify-points"]) cp(`scripts/${f}.js`, `app/scripts/${f}.js`);
 cp("config/leagues.json", "app/config/leagues.json");
 cp("prompts/weekly-report.md", "app/prompts/weekly-report.md");
 cp("fixtures/leagueloom-a", "app/examples/leagueloom-a");
 writeFileSync(path.join(out, "app", "package.json"), '{ "type": "module", "private": true }\n');
 
+// A second, standalone skill (no bundled code): the standings page reader.
+const second = "yahoo-fantasy-standings-json";
+mkdirSync(path.join(root, "dist", second), { recursive: true });
+cpSync(path.join(root, "skill", second, "SKILL.md"), path.join(root, "dist", second, "SKILL.md"));
+
 const zip = path.join(root, "dist", `${name}.skill`);
 execFileSync("python3", ["-c",
   "import zipfile,os,sys\nsrc,dst,name=sys.argv[1:4]\nz=zipfile.ZipFile(dst,'w',zipfile.ZIP_DEFLATED)\n" +
   "for d,_,fs in os.walk(src):\n  for f in fs:\n    p=os.path.join(d,f); z.write(p,os.path.join(name,os.path.relpath(p,src)))\nz.close()",
   out, zip, name]);
-console.log(`Built dist/${name}/ and dist/${name}.skill`);
+execFileSync("python3", ["-c",
+  "import zipfile,os,sys\nsrc,dst,name=sys.argv[1:4]\nz=zipfile.ZipFile(dst,'w',zipfile.ZIP_DEFLATED)\n" +
+  "for d,_,fs in os.walk(src):\n  for f in fs:\n    p=os.path.join(d,f); z.write(p,os.path.join(name,os.path.relpath(p,src)))\nz.close()",
+  path.join(root, "dist", second), path.join(root, "dist", `${second}.skill`), second]);
+console.log(`Built dist/${name}.skill and dist/${second}.skill`);
