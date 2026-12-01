@@ -1,14 +1,23 @@
 {
-  "_comment": "Per-league overrides. Anything left out is read from Yahoo's league settings. Values below marked 'confirm' were inferred, check them.",
-  "nfl.l.244399": {
+  "_comment": "Per-league overrides, keyed by Yahoo league key (game key 470 = 2026 NFL). Facts below come from the LeagueLoom connector's league info for each league. Items marked confirm need your input.",
+  "470.l.244399": {
     "name": "Drawing Dead",
+    "rules": {
+      "startingSlots": { "QB": 1, "RB": 2, "WR": 2, "TE": 1, "W/R/T": 2, "DEF": 1 },
+      "benchSize": 6, "irSize": 0, "waiverType": "FAAB", "teams": 12
+    },
     "playoff": { "teams": 6, "useDivisions": true, "wildCardBy": "points" },
+    "divisions": "confirm: team ids per division (3 divisions of 4?). The PDF implies LFG (t.10) and B Savage (t.1) share one.",
     "sims": 20000, "sd": 24, "teamWeight": 0.6
   },
-  "nfl.l.234519": {
+  "470.l.234519": {
     "name": "Buzzards Bay Fantasy Football",
-    "_confirm": "Playoff size, divisions and wild-card rule unknown. Set them here if Yahoo's settings don't provide them.",
-    "playoff": {},
+    "rules": {
+      "startingSlots": { "QB": 1, "RB": 2, "WR": 2, "TE": 1, "W/R/T": 1, "K": 1, "DEF": 1 },
+      "benchSize": 6, "irSize": 0, "waiverType": "FAAB", "teams": 12,
+      "scoringNote": "double standard yardage vs traditional (pass 0.08/yd, rush and rec 0.2/yd), no PPR"
+    },
+    "playoff": { "teams": 6, "useDivisions": "confirm", "wildCardBy": "confirm" },
     "sims": 20000, "sd": 24, "teamWeight": 0.6
   }
 }

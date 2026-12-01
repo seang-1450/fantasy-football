@@ -27,7 +27,7 @@ Needs Node 20.6+. Run `npm install` once.
 ## Weekly flow
 
 ```bash
-npm run report -- nfl.l.234519          # live (needs Yahoo API access; see setup below)
+npm run report -- 470.l.234519          # live (needs Yahoo API access; see setup below)
 npm run preview                          # offline demo from fixtures
 ```
 
@@ -50,7 +50,7 @@ paste `workflows/capture.pd.js` into a Node.js code step, set the timeout to 120
 Yahoo, set `leagueKeys`, and Test. Otherwise use the local script below.
 
 ```bash
-npm run capture -- nfl.l.234519 nfl.l.244399
+npm run capture -- 470.l.234519 470.l.244399
 ```
 
 Writes raw, scrubbed responses (settings, teams, standings, scoreboards, transactions, every
