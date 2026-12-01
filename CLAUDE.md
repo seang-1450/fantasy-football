@@ -1,0 +1,50 @@
+# Fantasy football weekly report
+
+Builds the weekly "Commissioner's Report" (2-page PDF) for two Yahoo leagues:
+Drawing Dead (`470.l.244399`) and Buzzards Bay Fantasy Football (`470.l.234519`).
+Node 20.6+, no runtime dependencies for this flow. `npm test` must pass.
+
+## How it works
+1. The LeagueLoom connector (MCP tools `mcp__LeagueLoom_FFL__fantasy_*`) supplies league info,
+   standings, matchups with lineups, and transactions with FAAB bids. It has NO per-player
+   points, projections, divisions, streaks or move counts.
+2. The user supplies those from Yahoo pages (via Claude in Chrome or screenshots). Prompts are in
+   `prompts/chrome-capture.md`.
+3. `scripts/report-leagueloom.js` combines everything into `out/<league>-week-N.json` (every number
+   in the report) and `out/<league>-week-N-prompt.md` (prompt + data).
+4. Claude writes the commentary and renders the PDF from that data. PDF rendering is not automated
+   yet: build an HTML page in the sample's layout and print it with Playwright (`page.pdf()`;
+   Chromium is preinstalled in cloud sessions).
+
+## Weekly run (run Tuesday or later; Yahoo weeks run Tue-Mon, stat corrections end Thursday)
+Report week W = last finished week. For each league, with `<slug>` = `drawing-dead` or `buzzards-bay`:
+1. Call these LeagueLoom tools with `response_format: "json"` and save each result exactly as
+   returned into `captures/<slug>/` (git-ignored, so it is gone when a session ends):
+   `fantasy_get_league_info` -> `league-info.json`; `fantasy_get_standings` -> `standings.json`;
+   `fantasy_get_transactions` (limit 100) -> `transactions.json`;
+   `fantasy_get_matchups` week W with `include_players: true` -> `matchups-W.json`;
+   `fantasy_get_matchups` for weeks W+1 .. last regular week (see config) -> `matchups-<w>.json`.
+2. Ask the user for the Chrome/screenshot data and save it in the same folder:
+   `player-points.json` ({playerId or name: {points, projected, stats}}), `bench-totals.json`
+   ({team name: bench total shown on the page}), `standings-extras.json`
+   ({teamNumber: {streak, moves}}), `division-records.json` ({teamNumber: [W, L, T]}).
+3. Verify first. Stop and fix on any BAD line:
+   `node scripts/verify-points.js captures/<slug> --points captures/<slug>/player-points.json --bench captures/<slug>/bench-totals.json`
+   (starters must equal each team's official score; bench must equal the page's bench total.)
+4. `node scripts/report-leagueloom.js captures/<slug> --league <leagueKey> --points captures/<slug>/player-points.json`
+   Read the printed `warnings` and tell the user about them before writing the PDF.
+5. Follow `prompts/weekly-report.md` using `out/<league>-week-N.json` to write the report.
+
+## Facts and conventions
+- League rules, divisions, playoff settings live in `config/leagues.json`. Use numeric league keys
+  (game key 470 = 2026 NFL), not the `nfl` shorthand.
+- Waiver awards, perfect-lineup scores and odds rules are in `src/analysis.js`, `src/lineup.js`,
+  `src/playoffs.js`. The perfect lineup is the true maximum (checked against exhaustive search);
+  the reference PDF's few lower numbers were approximations.
+- Buzzards Bay tiebreakers start with head-to-head, which the odds simulation does not model.
+- Known gap: players with Yahoo "IR" status on the bench can't start in leagues with no IR slots;
+  that is not yet excluded from the perfect lineup.
+- Never put credentials in the repo. `.env`, `captures/` and `out/` are git-ignored.
+- Yahoo API access was applied for; once approved, `scripts/report.js` (Pipedream Connect) can
+  replace the connector + screenshot inputs. Pipedream Workflows shuts down March 2027, so only
+  the Connect scripts are long-term.
