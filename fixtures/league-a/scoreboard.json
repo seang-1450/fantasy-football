@@ -1,0 +1,255 @@
+{
+  "fantasy_content": {
+    "xmlns": "http://fantasysports.yahooapis.com/fantasy/v2/base.rng",
+    "league": [
+      {
+        "league_key": "461.l.100001",
+        "league_id": "100001",
+        "name": "Sunday Funday League",
+        "season": "2026",
+        "num_teams": 6,
+        "current_week": "13",
+        "start_week": "1",
+        "end_week": "17"
+      },
+      {
+        "scoreboard": {
+          "0": {
+            "matchups": {
+              "0": {
+                "matchup": {
+                  "week": "12",
+                  "week_start": "2026-11-24",
+                  "week_end": "2026-11-30",
+                  "status": "postevent",
+                  "is_playoffs": "0",
+                  "is_tied": 0,
+                  "winner_team_key": "461.l.100001.t.1",
+                  "teams": {
+                    "0": {
+                      "team": [
+                        [
+                          {
+                            "team_key": "461.l.100001.t.1"
+                          },
+                          {
+                            "team_id": "1"
+                          },
+                          {
+                            "name": "Gridiron Gang"
+                          },
+                          [],
+                          {
+                            "url": "https://football.fantasysports.yahoo.com/f1/100001/1"
+                          }
+                        ],
+                        {
+                          "team_points": {
+                            "coverage_type": "week",
+                            "week": "12",
+                            "total": "142.30"
+                          },
+                          "team_projected_points": {
+                            "coverage_type": "week",
+                            "week": "12",
+                            "total": "138.03"
+                          }
+                        }
+                      ]
+                    },
+                    "1": {
+                      "team": [
+                        [
+                          {
+                            "team_key": "461.l.100001.t.2"
+                          },
+                          {
+                            "team_id": "2"
+                          },
+                          {
+                            "name": "Fourth & Long"
+                          },
+                          [],
+                          {
+                            "url": "https://football.fantasysports.yahoo.com/f1/100001/2"
+                          }
+                        ],
+                        {
+                          "team_points": {
+                            "coverage_type": "week",
+                            "week": "12",
+                            "total": "98.70"
+                          },
+                          "team_projected_points": {
+                            "coverage_type": "week",
+                            "week": "12",
+                            "total": "95.74"
+                          }
+                        }
+                      ]
+                    },
+                    "count": 2
+                  }
+                }
+              },
+              "1": {
+                "matchup": {
+                  "week": "12",
+                  "week_start": "2026-11-24",
+                  "week_end": "2026-11-30",
+                  "status": "postevent",
+                  "is_playoffs": "0",
+                  "is_tied": 0,
+                  "winner_team_key": "461.l.100001.t.3",
+                  "teams": {
+                    "0": {
+                      "team": [
+                        [
+                          {
+                            "team_key": "461.l.100001.t.3"
+                          },
+                          {
+                            "team_id": "3"
+                          },
+                          {
+                            "name": "Blitz Krieg"
+                          },
+                          [],
+                          {
+                            "url": "https://football.fantasysports.yahoo.com/f1/100001/3"
+                          }
+                        ],
+                        {
+                          "team_points": {
+                            "coverage_type": "week",
+                            "week": "12",
+                            "total": "121.05"
+                          },
+                          "team_projected_points": {
+                            "coverage_type": "week",
+                            "week": "12",
+                            "total": "117.42"
+                          }
+                        }
+                      ]
+                    },
+                    "1": {
+                      "team": [
+                        [
+                          {
+                            "team_key": "461.l.100001.t.4"
+                          },
+                          {
+                            "team_id": "4"
+                          },
+                          {
+                            "name": "Hail Mary Hopefuls"
+                          },
+                          [],
+                          {
+                            "url": "https://football.fantasysports.yahoo.com/f1/100001/4"
+                          }
+                        ],
+                        {
+                          "team_points": {
+                            "coverage_type": "week",
+                            "week": "12",
+                            "total": "120.90"
+                          },
+                          "team_projected_points": {
+                            "coverage_type": "week",
+                            "week": "12",
+                            "total": "117.27"
+                          }
+                        }
+                      ]
+                    },
+                    "count": 2
+                  }
+                }
+              },
+              "2": {
+                "matchup": {
+                  "week": "12",
+                  "week_start": "2026-11-24",
+                  "week_end": "2026-11-30",
+                  "status": "postevent",
+                  "is_playoffs": "0",
+                  "is_tied": 0,
+                  "winner_team_key": "461.l.100001.t.6",
+                  "teams": {
+                    "0": {
+                      "team": [
+                        [
+                          {
+                            "team_key": "461.l.100001.t.5"
+                          },
+                          {
+                            "team_id": "5"
+                          },
+                          {
+                            "name": "Punt Gods"
+                          },
+                          [],
+                          {
+                            "url": "https://football.fantasysports.yahoo.com/f1/100001/5"
+                          }
+                        ],
+                        {
+                          "team_points": {
+                            "coverage_type": "week",
+                            "week": "12",
+                            "total": "77.45"
+                          },
+                          "team_projected_points": {
+                            "coverage_type": "week",
+                            "week": "12",
+                            "total": "75.13"
+                          }
+                        }
+                      ]
+                    },
+                    "1": {
+                      "team": [
+                        [
+                          {
+                            "team_key": "461.l.100001.t.6"
+                          },
+                          {
+                            "team_id": "6"
+                          },
+                          {
+                            "name": "Touchdown Jesus"
+                          },
+                          [],
+                          {
+                            "url": "https://football.fantasysports.yahoo.com/f1/100001/6"
+                          }
+                        ],
+                        {
+                          "team_points": {
+                            "coverage_type": "week",
+                            "week": "12",
+                            "total": "131.60"
+                          },
+                          "team_projected_points": {
+                            "coverage_type": "week",
+                            "week": "12",
+                            "total": "127.65"
+                          }
+                        }
+                      ]
+                    },
+                    "count": 2
+                  }
+                }
+              },
+              "count": 3
+            }
+          },
+          "week": "12"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,179 @@
+{
+  "fantasy_content": {
+    "xmlns": "http://fantasysports.yahooapis.com/fantasy/v2/base.rng",
+    "league": [
+      {
+        "league_key": "461.l.100002",
+        "league_id": "100002",
+        "name": "Office League",
+        "season": "2026",
+        "num_teams": 4,
+        "current_week": "13",
+        "start_week": "1",
+        "end_week": "17"
+      },
+      {
+        "scoreboard": {
+          "0": {
+            "matchups": {
+              "0": {
+                "matchup": {
+                  "week": "12",
+                  "week_start": "2026-11-24",
+                  "week_end": "2026-11-30",
+                  "status": "postevent",
+                  "is_playoffs": "0",
+                  "is_tied": 0,
+                  "winner_team_key": "461.l.100002.t.1",
+                  "teams": {
+                    "0": {
+                      "team": [
+                        [
+                          {
+                            "team_key": "461.l.100002.t.1"
+                          },
+                          {
+                            "team_id": "1"
+                          },
+                          {
+                            "name": "Cubicle Warriors"
+                          },
+                          [],
+                          {
+                            "url": "https://football.fantasysports.yahoo.com/f1/100002/1"
+                          }
+                        ],
+                        {
+                          "team_points": {
+                            "coverage_type": "week",
+                            "week": "12",
+                            "total": "105.50"
+                          },
+                          "team_projected_points": {
+                            "coverage_type": "week",
+                            "week": "12",
+                            "total": "102.33"
+                          }
+                        }
+                      ]
+                    },
+                    "1": {
+                      "team": [
+                        [
+                          {
+                            "team_key": "461.l.100002.t.2"
+                          },
+                          {
+                            "team_id": "2"
+                          },
+                          {
+                            "name": "Reply All"
+                          },
+                          [],
+                          {
+                            "url": "https://football.fantasysports.yahoo.com/f1/100002/2"
+                          }
+                        ],
+                        {
+                          "team_points": {
+                            "coverage_type": "week",
+                            "week": "12",
+                            "total": "105.45"
+                          },
+                          "team_projected_points": {
+                            "coverage_type": "week",
+                            "week": "12",
+                            "total": "102.29"
+                          }
+                        }
+                      ]
+                    },
+                    "count": 2
+                  }
+                }
+              },
+              "1": {
+                "matchup": {
+                  "week": "12",
+                  "week_start": "2026-11-24",
+                  "week_end": "2026-11-30",
+                  "status": "postevent",
+                  "is_playoffs": "0",
+                  "is_tied": 0,
+                  "winner_team_key": "461.l.100002.t.4",
+                  "teams": {
+                    "0": {
+                      "team": [
+                        [
+                          {
+                            "team_key": "461.l.100002.t.3"
+                          },
+                          {
+                            "team_id": "3"
+                          },
+                          {
+                            "name": "Synergy FC"
+                          },
+                          [],
+                          {
+                            "url": "https://football.fantasysports.yahoo.com/f1/100002/3"
+                          }
+                        ],
+                        {
+                          "team_points": {
+                            "coverage_type": "week",
+                            "week": "12",
+                            "total": "88.00"
+                          },
+                          "team_projected_points": {
+                            "coverage_type": "week",
+                            "week": "12",
+                            "total": "85.36"
+                          }
+                        }
+                      ]
+                    },
+                    "1": {
+                      "team": [
+                        [
+                          {
+                            "team_key": "461.l.100002.t.4"
+                          },
+                          {
+                            "team_id": "4"
+                          },
+                          {
+                            "name": "Circle Back"
+                          },
+                          [],
+                          {
+                            "url": "https://football.fantasysports.yahoo.com/f1/100002/4"
+                          }
+                        ],
+                        {
+                          "team_points": {
+                            "coverage_type": "week",
+                            "week": "12",
+                            "total": "112.20"
+                          },
+                          "team_projected_points": {
+                            "coverage_type": "week",
+                            "week": "12",
+                            "total": "108.83"
+                          }
+                        }
+                      ]
+                    },
+                    "count": 2
+                  }
+                }
+              },
+              "count": 2
+            }
+          },
+          "week": "12"
+        }
+      }
+    ]
+  }
+}

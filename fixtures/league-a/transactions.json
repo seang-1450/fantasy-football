@@ -1,0 +1,290 @@
+{
+  "fantasy_content": {
+    "xmlns": "http://fantasysports.yahooapis.com/fantasy/v2/base.rng",
+    "league": [
+      {
+        "league_key": "461.l.100001",
+        "league_id": "100001",
+        "name": "Sunday Funday League",
+        "season": "2026",
+        "num_teams": 6,
+        "current_week": "13",
+        "start_week": "1",
+        "end_week": "17"
+      },
+      {
+        "transactions": {
+          "0": {
+            "transaction": [
+              {
+                "transaction_key": "461.l.100001.tr.301",
+                "transaction_id": "301",
+                "type": "add/drop",
+                "status": "successful",
+                "timestamp": "1795615320"
+              },
+              {
+                "players": {
+                  "0": {
+                    "player": [
+                      [
+                        {
+                          "player_key": "461.p.3010"
+                        },
+                        {
+                          "player_id": "3010"
+                        },
+                        {
+                          "name": {
+                            "full": "Jaylen Waddle"
+                          }
+                        },
+                        {
+                          "editorial_team_abbr": "MIA"
+                        },
+                        {
+                          "display_position": "WR"
+                        }
+                      ],
+                      {
+                        "transaction_data": [
+                          {
+                            "type": "add",
+                            "source_type": "freeagents",
+                            "destination_type": "team",
+                            "destination_team_key": "461.l.100001.t.2",
+                            "destination_team_name": "Fourth & Long"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "1": {
+                    "player": [
+                      [
+                        {
+                          "player_key": "461.p.3011"
+                        },
+                        {
+                          "player_id": "3011"
+                        },
+                        {
+                          "name": {
+                            "full": "Tyler Boyd"
+                          }
+                        },
+                        {
+                          "editorial_team_abbr": "TEN"
+                        },
+                        {
+                          "display_position": "WR"
+                        }
+                      ],
+                      {
+                        "transaction_data": [
+                          {
+                            "type": "drop",
+                            "source_type": "team",
+                            "source_team_key": "461.l.100001.t.2",
+                            "source_team_name": "Fourth & Long",
+                            "destination_type": "waivers"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "count": 2
+                }
+              }
+            ]
+          },
+          "1": {
+            "transaction": [
+              {
+                "transaction_key": "461.l.100001.tr.302",
+                "transaction_id": "302",
+                "type": "trade",
+                "status": "successful",
+                "timestamp": "1795807800"
+              },
+              {
+                "players": {
+                  "0": {
+                    "player": [
+                      [
+                        {
+                          "player_key": "461.p.3020"
+                        },
+                        {
+                          "player_id": "3020"
+                        },
+                        {
+                          "name": {
+                            "full": "Saquon Barkley"
+                          }
+                        },
+                        {
+                          "editorial_team_abbr": "PHI"
+                        },
+                        {
+                          "display_position": "RB"
+                        }
+                      ],
+                      {
+                        "transaction_data": [
+                          {
+                            "type": "trade",
+                            "source_type": "team",
+                            "source_team_name": "Gridiron Gang",
+                            "destination_type": "team",
+                            "destination_team_name": "Touchdown Jesus"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "1": {
+                    "player": [
+                      [
+                        {
+                          "player_key": "461.p.3021"
+                        },
+                        {
+                          "player_id": "3021"
+                        },
+                        {
+                          "name": {
+                            "full": "Puka Nacua"
+                          }
+                        },
+                        {
+                          "editorial_team_abbr": "LAR"
+                        },
+                        {
+                          "display_position": "WR"
+                        }
+                      ],
+                      {
+                        "transaction_data": [
+                          {
+                            "type": "trade",
+                            "source_type": "team",
+                            "source_team_name": "Touchdown Jesus",
+                            "destination_type": "team",
+                            "destination_team_name": "Gridiron Gang"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "count": 2
+                }
+              }
+            ]
+          },
+          "2": {
+            "transaction": [
+              {
+                "transaction_key": "461.l.100001.tr.303",
+                "transaction_id": "303",
+                "type": "add",
+                "status": "successful",
+                "timestamp": "1795922100"
+              },
+              {
+                "players": {
+                  "0": {
+                    "player": [
+                      [
+                        {
+                          "player_key": "461.p.3030"
+                        },
+                        {
+                          "player_id": "3030"
+                        },
+                        {
+                          "name": {
+                            "full": "Dallas Cowboys"
+                          }
+                        },
+                        {
+                          "editorial_team_abbr": "DAL"
+                        },
+                        {
+                          "display_position": "DEF"
+                        }
+                      ],
+                      {
+                        "transaction_data": [
+                          {
+                            "type": "add",
+                            "source_type": "freeagents",
+                            "destination_type": "team",
+                            "destination_team_key": "461.l.100001.t.5",
+                            "destination_team_name": "Punt Gods"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "count": 1
+                }
+              }
+            ]
+          },
+          "3": {
+            "transaction": [
+              {
+                "transaction_key": "461.l.100001.tr.290",
+                "transaction_id": "290",
+                "type": "add",
+                "status": "successful",
+                "timestamp": "1794312000"
+              },
+              {
+                "players": {
+                  "0": {
+                    "player": [
+                      [
+                        {
+                          "player_key": "461.p.2900"
+                        },
+                        {
+                          "player_id": "2900"
+                        },
+                        {
+                          "name": {
+                            "full": "Old Pickup"
+                          }
+                        },
+                        {
+                          "editorial_team_abbr": "NYJ"
+                        },
+                        {
+                          "display_position": "TE"
+                        }
+                      ],
+                      {
+                        "transaction_data": [
+                          {
+                            "type": "add",
+                            "source_type": "freeagents",
+                            "destination_type": "team",
+                            "destination_team_key": "461.l.100001.t.3",
+                            "destination_team_name": "Blitz Krieg"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "count": 1
+                }
+              }
+            ]
+          },
+          "count": 4
+        }
+      }
+    ]
+  }
+}

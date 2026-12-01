@@ -1,0 +1,14 @@
+{
+  "name": "fantasy-football",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Weekly Yahoo Fantasy Football league recap, built to run as a Pipedream workflow step",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test",
+    "fixtures": "node scripts/make-fixtures.js",
+    "preview": "node scripts/preview.js",
+    "build": "node scripts/build.js"
+  }
+}

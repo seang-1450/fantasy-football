@@ -1,0 +1,22 @@
+{
+  "fantasy_content": {
+    "xmlns": "http://fantasysports.yahooapis.com/fantasy/v2/base.rng",
+    "league": [
+      {
+        "league_key": "461.l.100002",
+        "league_id": "100002",
+        "name": "Office League",
+        "season": "2026",
+        "num_teams": 4,
+        "current_week": "13",
+        "start_week": "1",
+        "end_week": "17"
+      },
+      {
+        "transactions": {
+          "count": 0
+        }
+      }
+    ]
+  }
+}
