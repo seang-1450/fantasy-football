@@ -245,3 +245,11 @@ test("adapter applies division records and works when lineups are not loaded at 
   assert.equal(r.matchups[0].winner.lineup.starters.length, 0); // no lineups available, but no crash
   assert.ok(r.playoffPicture.rows.length === 6);
 });
+
+test("player points can be keyed by plain numeric Yahoo player id", () => {
+  const byId = ll("player-points.json");
+  const numeric = Object.fromEntries(Object.entries(byId).map(([k, v]) => [k.split(".p.")[1], v]));
+  const r = adaptLeagueLoom(llInput({ playerPoints: numeric }));
+  assert.equal(r.warnings.some((w) => /typo|No points/.test(w)), false);
+  assert.equal(Object.values(r.rosters).every((t) => t.players.every((p) => typeof p.points === "number")), true);
+});

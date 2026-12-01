@@ -54,8 +54,12 @@ export function adaptLeagueLoom({ leagueInfo, standings, matchups, future = {}, 
   }));
 
   // Player points can be keyed by playerId or by exact player name (e.g. transcribed from screenshots).
-  const pointsFor = (p) =>
-    playerPoints ? (playerPoints[p.playerId] ?? playerPoints[p.name]) : undefined;
+  const keysFor = (p) => [p.playerId, String(p.playerId).split(".p.")[1], p.name].filter(Boolean);
+  const pointsFor = (p) => {
+    if (!playerPoints) return undefined;
+    const k = keysFor(p).find((key) => playerPoints[key] !== undefined);
+    return k === undefined ? undefined : playerPoints[k];
+  };
   const used = new Set();
   const rosters = {};
   for (const m of matchups.matchups) {
@@ -70,7 +74,7 @@ export function adaptLeagueLoom({ leagueInfo, standings, matchups, future = {}, 
           points: (() => {
             const v = pointsFor(p);
             if (v === undefined) return null;
-            used.add(playerPoints[p.playerId] !== undefined ? p.playerId : p.name);
+            used.add(keysFor(p).find((key) => playerPoints[key] !== undefined));
             return v;
           })(),
           projected: null,
