@@ -1,7 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { execFileSync } from "node:child_process";
 import { fixtureGet } from "../scripts/preview.js";
 import { buildLeagueReport } from "../src/fetch.js";
 import { parseScoreboard, parseStandings, parseTransactions } from "../src/parse.js";
@@ -51,12 +50,4 @@ test("report defaults to last finished week and drops out-of-week transactions",
 test("quiet week and near-tie are handled", async () => {
   const r = await buildLeagueReport(fixtureGet("league-b"), "461.l.100002");
   assert.match(formatSummary(r), /Quiet week/);
-});
-
-test("built Pipedream bundle is syntactically valid and self-contained", () => {
-  execFileSync("node", ["scripts/build.js"]);
-  const code = readFileSync(new URL("../workflows/weekly-summary.pd.js", import.meta.url), "utf8");
-  assert.doesNotMatch(code, /from "\.\//);
-  assert.match(code, /export default defineComponent/);
-  execFileSync("node", ["--check", "workflows/weekly-summary.pd.js"]);
 });

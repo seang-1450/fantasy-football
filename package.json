@@ -3,12 +3,18 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Weekly Yahoo Fantasy Football league recap, built to run as a Pipedream workflow step",
-  "engines": { "node": ">=20" },
+  "description": "Weekly Yahoo Fantasy Football league report data, fetched via Pipedream Connect",
+  "engines": {
+    "node": ">=20.6"
+  },
   "scripts": {
     "test": "node --test",
     "fixtures": "node scripts/make-fixtures.js",
     "preview": "node scripts/preview.js",
-    "build": "node scripts/build.js"
+    "connect": "node --env-file=.env scripts/connect-yahoo.js",
+    "capture": "node --env-file=.env scripts/capture.js"
+  },
+  "dependencies": {
+    "@pipedream/sdk": "^3.4.0"
   }
 }

@@ -1,60 +1,52 @@
 # fantasy-football
 
-Weekly recap for my two Yahoo Fantasy Football leagues, built to run as a
-[Pipedream](https://pipedream.com) workflow. Yahoo auth and scheduling are
-handled by Pipedream; the logic lives here so it can be tested.
+Weekly report data for my two Yahoo Fantasy Football leagues. Yahoo sign-in goes through
+[Pipedream Connect](https://pipedream.com/docs/connect) (Pipedream Workflows is shutting
+down March 2027 and is closed to new accounts, so this uses Connect only). Scripts run on
+my own computer; the weekly report text is written by pasting the data plus
+`prompts/weekly-report.md` into Claude.
 
 ## Layout
 
 | Path | Purpose |
 |---|---|
-| `src/parse.js` | Turns Yahoo's JSON into plain objects (matchups, standings, transactions) |
-| `src/summary.js` | Weekly highlights and recap text |
-| `src/fetch.js` | Fetches one league's data through an injected `get(path)` |
-| `src/workflow.js` | The Pipedream step (props, auth, HTTP) |
-| `scripts/build.js` | Bundles `src/` into `workflows/weekly-summary.pd.js` |
-| `scripts/make-fixtures.js` | Generates the **synthetic** sample data in `fixtures/` |
-| `test/` | `node --test` suite, runs against the fixtures |
+| `scripts/pipedream.js` | Connect client; `yahooGet(path)` calls Yahoo through the Connect proxy |
+| `scripts/connect-yahoo.js` | One-time: prints a link to sign in to Yahoo |
+| `scripts/capture.js` | Saves raw Yahoo responses to `captures/` (gitignored, scrubbed) |
+| `src/parse.js`, `src/summary.js`, `src/fetch.js` | Parsing and recap logic (tested on fixtures) |
+| `fixtures/` | **Synthetic** sample data (`npm run fixtures`) |
+| `prompts/weekly-report.md` | Prompt used with Claude to write the PDF |
 
-No dependencies. Needs Node 20+.
+Needs Node 20.6+. Run `npm install` once.
+
+## One-time setup (on your computer)
+
+1. In the Pipedream console, open your Connect project > **Configuration > API**. Create an
+   API client (or rotate the secret on the Default one) and copy the client ID and secret.
+2. `cp .env.example .env` and fill in `PIPEDREAM_PROJECT_ID`, `PIPEDREAM_CLIENT_ID` and
+   `PIPEDREAM_CLIENT_SECRET`. `.env` is gitignored. Never paste the secret into chat or commit it.
+3. `npm run connect` prints a link. Open it and sign in to Yahoo.
+4. In the console, **Accounts**: copy the new account's ID (`apn_...`) into `PIPEDREAM_ACCOUNT_ID`.
+
+## Capture real data (step 0)
 
 ```bash
-npm test            # run tests
-npm run preview     # print the recap for the sample leagues
-npm run build       # regenerate workflows/weekly-summary.pd.js
+npm run capture -- nfl.l.234519 nfl.l.244399
 ```
 
-## Setting up in Pipedream
-
-1. Create a workflow with a **Schedule** trigger (e.g. Tuesday 9:00 am; fantasy weeks end Monday night).
-2. Add a **Node.js code step**, paste in `workflows/weekly-summary.pd.js`.
-3. In the step, connect your **Yahoo Fantasy Sports** account and fill in `leagueKeys`
-   (one per league, like `461.l.100001`; the number before `.l.` is Yahoo's game key for the NFL season).
-4. Add a final step to deliver `steps.<name>.$return_value.text` (Gmail/SendGrid for email, or Slack/Discord/GroupMe).
-   Pipedream's built-in email action only emails your own account.
-
-Find your league keys with a test call to
-`https://fantasysports.yahooapis.com/fantasy/v2/users;use_login=1/games;game_keys=nfl/leagues?format=json`.
-
-## Step 0: capture real responses
-
-Paste `workflows/capture.pd.js` into a Pipedream Node.js code step, connect Yahoo, set
-`leagueKeys` to `nfl.l.234519` and `nfl.l.244399`, and click Test. The step returns raw
-responses (settings, teams, standings, scoreboards, transactions, every roster with player
-points) with emails/GUIDs scrubbed. Save them under `fixtures/` and the parsers get fixed
-against them.
+Writes raw, scrubbed responses (settings, teams, standings, scoreboards, transactions, every
+roster with player points) to `captures/`. Share those files so the parsers can be fixed
+against the real shapes. Check for `*.error.txt` files, which mean an endpoint failed.
 
 ## Not yet verified against real Yahoo data
 
-The parsers and fixtures were written from knowledge of Yahoo's response shape, not from
-captured responses. First real run: log one raw response per endpoint (`scoreboard`,
-`standings`, `transactions`), save them over the files in `fixtures/` (strip any personal
-details), and fix `src/parse.js` until `npm test` passes. Also unverified: the Pipedream
-token property (`this.yahoo_fantasy_sports.$auth.oauth_access_token`) and the
-`transactions;count=50` path.
+Parsers and fixtures follow my understanding of Yahoo's JSON, not real responses. Also
+unverified: that the `nfl` game code works in league keys (else use the numeric game key),
+and Connect's pricing/limits for the production environment on a free plan.
 
-## Ideas
+## Commands
 
-Standings movement week over week, projected vs actual points ("overperformers"),
-bench points left on the table (roster stats endpoint), playoff odds, and other data
-sources such as nflverse and Sleeper for player context.
+```bash
+npm test         # tests on fixtures
+npm run preview  # print the sample recap
+```
