@@ -48,3 +48,10 @@ Report week W = last finished week. For each league, with `<slug>` = `drawing-de
 - Yahoo API access was applied for; once approved, `scripts/report.js` (Pipedream Connect) can
   replace the connector + screenshot inputs. Pipedream Workflows shuts down March 2027, so only
   the Connect scripts are long-term.
+
+## claude.ai skill
+`skill/fantasy-weekly-report/` (SKILL.md + references) is the source of a claude.ai skill that lets a
+regular chat (with code execution and the LeagueLoom connector) run this same flow. `npm run build:skill`
+bundles it with a copy of the code from `src/`, `scripts/`, `config/` and `prompts/` into
+`dist/fantasy-weekly-report.skill` (git-ignored). After changing any of those files, rebuild and re-upload
+the skill. The report spec shipped in the skill is `prompts/weekly-report.md`.
