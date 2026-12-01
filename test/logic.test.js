@@ -269,3 +269,24 @@ test("points entries can carry projection and stat line; overachievers and duds 
   assert.equal(r.awards.overachievers[0].statLine, "2 Rec TD, 87 Rec Yds");
   assert.ok(r.awards.dudsOfTheWeek.length > 0);
 });
+
+test("optimizer equals exhaustive search on the sample rosters", async () => {
+  const { startingSlots } = await import("../src/lineup.js");
+  for (const dir of ["league-a", "league-b"]) {
+    const raw = await load(dir, dir === "league-a" ? "461.l.100001" : "461.l.100002");
+    const slots = startingSlots(raw.settings.rosterSlots);
+    for (const r of Object.values(raw.rosters)) {
+      const ps = r.players.filter((p) => p.selected !== "IR");
+      let best = -Infinity;
+      const used = new Set();
+      (function go(i, sum) {
+        if (i === slots.length) { best = Math.max(best, sum); return; }
+        for (let k = 0; k < ps.length; k++) {
+          if (used.has(k) || !canFill(ps[k], slots[i])) continue;
+          used.add(k); go(i + 1, sum + ps[k].points); used.delete(k);
+        }
+      })(0, 0);
+      assert.ok(Math.abs(best - perfectLineup(r.players, raw.settings.rosterSlots).score) < 1e-9, `${dir} ${r.teamName}`);
+    }
+  }
+});

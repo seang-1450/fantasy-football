@@ -78,7 +78,7 @@ export function weeklyAwards(teams) {
     : allStarters.filter((p) => ["QB", "RB", "WR", "TE"].includes(p.position)).map((p) => ({ p, shortfall: -p.points }))
   )
     .sort((a, b) => b.shortfall - a.shortfall)
-    .slice(0, 2)
+    .slice(0, 3)
     .map(({ p, shortfall }) => ({ ...pickPlayer(p), team: p.team, projected: p.projected ?? null, shortfall: round2(shortfall) }));
 
   // Biggest over-performers vs projection (started players), for color in the commentary.
@@ -165,10 +165,12 @@ export function waiverReport(transactions, teams) {
   };
 
   const bestPickup = award(started, (a) => a.weekPoints);
-  const bestFreebie = award(started.filter((a) => a.costNum === 0), (a) => a.weekPoints);
-  const bestBargain = award(started.filter((a) => a.costNum > 0 && a.weekPoints > 0), (a) => -(a.costNum / a.weekPoints));
+  // Freebie = a no-bid free-agent add (a $0 waiver claim is not a freebie).
+  const bestFreebie = award(started.filter((a) => a.isFreeAgent), (a) => a.weekPoints);
+  // Same cost per point: the add that scored more is the better bargain.
+  const bestBargain = award(started.filter((a) => a.costNum > 0 && a.weekPoints > 0), (a) => -(a.costNum / a.weekPoints) + a.weekPoints * 1e-6);
   const rightCall = award(started.filter((a) => a.blunderSwap), (a) => a.blunderSwap.gain);
-  const worstPickup = award((hasPlayerPoints ? adds : []).filter((a) => a.status !== "started" && a.costNum > 0), (a) => a.costNum * 1000 - (a.weekPoints ?? 0));
+  const worstPickup = award((hasPlayerPoints ? adds : []).filter((a) => a.status !== "started" && a.costNum > 0), (a) => ((a.weekPoints ?? 0) <= 0 ? 1e6 : 0) + a.costNum * 1000 - (a.weekPoints ?? 0)); // paid and got nothing beats paid and got a little
   const overpay = award((hasPlayerPoints ? adds : []).filter((a) => a.costNum > 0 && a.weekPoints > 0), (a) => a.costNum / a.weekPoints);
 
   const slim = (a) => a && { ...a, costPerPoint: a.weekPoints > 0 ? round2(a.costNum / a.weekPoints) : null };
