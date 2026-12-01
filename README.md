@@ -30,6 +30,10 @@ Needs Node 20.6+. Run `npm install` once.
 
 ## Capture real data (step 0)
 
+Quickest option, if your Pipedream account still shows Workflows (it runs until March 2027):
+paste `workflows/capture.pd.js` into a Node.js code step, set the timeout to 120s, connect
+Yahoo, set `leagueKeys`, and Test. Otherwise use the local script below.
+
 ```bash
 npm run capture -- nfl.l.234519 nfl.l.244399
 ```
