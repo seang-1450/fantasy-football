@@ -70,6 +70,21 @@
     "notes": [
       "Buzzards Bay tiebreakers start with head-to-head record (divisions and wild cards), which the odds simulation does not model; it breaks ties by division record, then points. Rules are from a commissioner email that cites league id 204245, so confirm they still apply to this season's league 234519."
     ],
-    "_confirm": "Need team-to-division assignments (Yahoo standings page) and last regular-season week."
+    "divisions": {
+      "7": "Division 1",
+      "1": "Division 1",
+      "10": "Division 1",
+      "4": "Division 1",
+      "5": "Division 2",
+      "2": "Division 2",
+      "8": "Division 2",
+      "11": "Division 2",
+      "3": "Division 3",
+      "6": "Division 3",
+      "12": "Division 3",
+      "9": "Division 3"
+    },
+    "lastRegularWeek": 14,
+    "playoffWeeks": "15-17"
   }
 }

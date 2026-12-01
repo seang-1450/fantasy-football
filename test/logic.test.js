@@ -290,3 +290,28 @@ test("optimizer equals exhaustive search on the sample rosters", async () => {
     }
   }
 });
+
+test("streaks and move counts flow into matchups and season facts", () => {
+  const extras = { 1: { streak: "L-5", moves: 44 }, 2: { streak: "W-12", moves: 7 }, 3: { streak: "W-2", moves: 18 } };
+  const input = llInput({ standingsExtras: extras });
+  const r = buildReport(adaptLeagueLoom(input), input.config);
+  assert.deepEqual(r.seasonFacts.mostMoves, { team: "Gridiron Gang", moves: 44 });
+  assert.equal(r.seasonFacts.longestWinStreak.streak, "W-12");
+  assert.equal(r.seasonFacts.longestLosingStreak.streak, "L-5");
+  const all = r.matchups.flatMap((m) => [m.winner, m.loser]);
+  assert.equal(all.find((t) => t.team === "Gridiron Gang").streak, "L-5");
+  assert.equal(all.find((t) => t.team === "Punt Gods").streak, null); // no entry supplied
+});
+
+test("league config: both real leagues have 3 divisions of 4 covering all 12 teams", () => {
+  const cfg = JSON.parse(readFileSync(new URL("../config/leagues.json", import.meta.url), "utf8"));
+  for (const key of ["470.l.244399", "470.l.234519"]) {
+    const d = cfg[key].divisions;
+    assert.equal(Object.keys(d).length, 12, key);
+    const sizes = Object.values(Object.values(d).reduce((a, v) => ({ ...a, [v]: (a[v] ?? 0) + 1 }), {}));
+    assert.deepEqual(sizes, [4, 4, 4], key);
+    assert.deepEqual(Object.keys(d).map(Number).sort((a, b) => a - b), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], key);
+    assert.equal(cfg[key].lastRegularWeek, 14, key);
+  }
+  assert.equal(cfg["470.l.234519"].playoffWeeks, "15-17");
+});

@@ -128,6 +128,8 @@ export function buildReport(raw, config = {}) {
       manager: r.manager,
       points: r.points,
       record: s ? `${s.wins}-${s.losses}${s.ties ? `-${s.ties}` : ""}` : null,
+      streak: s?.streak ?? null, // e.g. "L-5", as of when the standings were captured
+      moves: s?.moves ?? null, // season total adds/drops/trades
       seed: seedOf.get(r.key)?.seed ?? null,
       makePlayoffs: seedOf.get(r.key)?.makePlayoffsText ?? null,
       startersPoints: a.startersPoints,
@@ -160,11 +162,30 @@ export function buildReport(raw, config = {}) {
       };
     });
 
+  // Season-long facts from the standings page extras (streaks, move counts).
+  const parseStreak = (v) => { const m = /^([WLT])-(\d+)$/.exec(v ?? ""); return m ? { type: m[1], length: Number(m[2]) } : null; };
+  const nameOf = (key) => teamByKey.get(key)?.name;
+  const withStreak = standings.map((x) => ({ x, st: parseStreak(x.streak) })).filter((e) => e.st);
+  const top = (arr, f) => arr.reduce((b, e) => (b === undefined || f(e) > f(b) ? e : b), undefined);
+  const mostMoves = top(standings.filter((x) => x.moves != null), (x) => x.moves);
+  const win = top(withStreak.filter((e) => e.st.type === "W"), (e) => e.st.length);
+  const loss = top(withStreak.filter((e) => e.st.type === "L"), (e) => e.st.length);
+  const seasonFacts = {
+    mostMoves: mostMoves ? { team: nameOf(mostMoves.key), moves: mostMoves.moves } : null,
+    longestWinStreak: win ? { team: nameOf(win.x.key), streak: win.x.streak } : null,
+    longestLosingStreak: loss ? { team: nameOf(loss.x.key), streak: loss.x.streak } : null,
+  };
+
   const awards = weeklyAwards(results);
   const waivers = waiverReport(transactions, results);
 
   return {
-    league: { key: meta.key ?? raw.leagueKey, name: cfg.name ?? meta.name, season: meta.season },
+    league: {
+      key: meta.key ?? raw.leagueKey, name: cfg.name ?? meta.name, season: meta.season,
+      lastRegularWeek: raw.lastRegularWeek ?? null,
+      playoffWeeks: cfg.playoffWeeks ?? null, // e.g. "15-17"
+    },
+    seasonFacts,
     week,
     statCorrectionsThrough: statCorrectionsDate(matchups[0]?.weekEnd),
     matchups: matchupFacts,

@@ -63,6 +63,19 @@ the data, leave it out.
   force one.
 - Vary sentence structure; do not open every paragraph the same way.
 
+## Season context fields
+
+- Each `winner` / `loser` has `streak` (e.g. `L-5`, `W-12`) and `moves` (season total adds, drops
+  and trades). Use them for context the way a commissioner would ("2-10 with an L-5 streak and
+  the league's most moves (44)"). They reflect the standings when the data was captured, so after
+  a week's games are final they include that week's result. Skip them if `null`.
+- `seasonFacts` has the league-wide `mostMoves`, `longestWinStreak` and `longestLosingStreak`,
+  useful for the subhead or a one-line aside.
+- `league.lastRegularWeek` is the last regular-season week and `league.playoffWeeks` (when set,
+  e.g. `15-17`) the playoff window; count weeks remaining from them. When
+  `playoffPicture.byes` is above 0, the top seeds get a first-round bye, which makes the top of the
+  table matter more.
+
 ## Extra color fields (use when present)
 
 - `statLine` on a player (e.g. "2 Rec TD, 87 Rec Yds, 6 Rec") and `projected` points: use them

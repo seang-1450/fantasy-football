@@ -2,7 +2,8 @@
 //   node scripts/report-leagueloom.js <dir> --league 470.l.244399 [--points player-points.json]
 // <dir> must contain: league-info.json, standings.json, transactions.json,
 //   matchups-<week>.json (report week; include_players=true gives lineups) and matchups-<w>.json for later weeks.
-// Optional: player-points.json = { "<playerId>": points } for the report week.
+// Optional: division-records.json ({teamNumber:[W,L,T]}) and standings-extras.json ({teamNumber:{streak,moves}}) from
+//   Yahoo's standings page. Optional: player-points.json = { "<playerId>": points } for the report week.
 import { readFileSync, readdirSync, existsSync, writeFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
@@ -35,6 +36,7 @@ const raw = adaptLeagueLoom({
   future,
   transactions: read("transactions.json"),
   divisionRecords: existsSync(path.join(dir, "division-records.json")) ? read("division-records.json") : null,
+  standingsExtras: existsSync(path.join(dir, "standings-extras.json")) ? read("standings-extras.json") : null,
   playerPoints: pointsFile ? JSON.parse(readFileSync(path.resolve(pointsFile), "utf8")) : null,
   config,
 });
