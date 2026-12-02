@@ -1,0 +1,26 @@
+{
+  "subhead": "Example commentary for the synthetic test league: it shows the shape of the commentary file that scripts/render-pdf.js reads.",
+  "matchups": {
+    "Fourth & Long 102.27 def. Gridiron Gang 81.35": "Example paragraph. In a real report this is 4 to 6 sentences, with <b>one bolded fact</b> and every number taken from the data file.",
+    "Hail Mary Hopefuls 122.40 def. Blitz Krieg 117.30": "Example paragraph for the second matchup.",
+    "Touchdown Jesus 102.20 def. Punt Gods 94.01": "Example paragraph for the third matchup."
+  },
+  "playoffNote": "Example note: who has clinched, and the bubble team's odds with a win or a loss next week.",
+  "awards": {
+    "teamOfTheWeek": "Example reason.",
+    "playerOfTheWeek": "Example reason.",
+    "dudOfTheWeek": "Example reason.",
+    "benchBlunder": "Example reason."
+  },
+  "aroundTheLeague": [
+    "<b>Record:</b> example item for a record set this week.",
+    "Example item from the projection card.",
+    "Example item from the record book."
+  ],
+  "waiverVerdicts": {
+    "bestPickup": "Example verdict.",
+    "bestFreebie": "Example verdict.",
+    "worstPickup": "Example verdict."
+  },
+  "waiverNote": "Example note about players dropped by one team who scored for another."
+}

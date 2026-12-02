@@ -175,7 +175,16 @@ trade shows up.
 
 ## 6. Write the report
 
-Follow `references/report-spec.md` for the layout, section list, field meanings and voice. The
+Follow `references/report-spec.md` for the layout, section list, field meanings and voice. Write the prose
+into a commentary file (format in the spec, example in `examples/leagueloom-a/commentary.json`) and render:
+
+```bash
+node scripts/render-pdf.js out/<league>-week-N.json --commentary out/<league>-week-N-commentary.json
+```
+
+It builds every table and note from the data file, in a sans-serif font, and prints a warning for any
+missing paragraph, award reason or verdict. It uses Playwright's Chromium if the environment has it;
+otherwise it writes the `.html` (also written with `--html-only`) for another HTML-to-PDF tool. The
 essentials: page 1 has a title, a short italic subhead and one headline-plus-paragraph per
 matchup; page 2 has the playoff picture table (with All-Play, Luck and Power columns), weekly awards
 table, a short "Around the League" list from the record book and projection card, and the waiver wire

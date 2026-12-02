@@ -49,7 +49,9 @@ npm run preview                          # offline demo from fixtures
 ```
 
 Open `out/<league>-week-N-prompt.md`, paste it into Claude, and ask for the PDF (about 2 pages).
-Check the `warnings` list in the data first.
+Check the `warnings` list in the data first. To render the PDF here, put Claude's prose in a commentary
+file (example: `fixtures/leagueloom-a/commentary.json`) and run
+`node scripts/render-pdf.js out/<league>-week-N.json --commentary <file>`.
 
 ## One-time setup (on your computer)
 

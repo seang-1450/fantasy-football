@@ -12,9 +12,10 @@ Node 20.6+, no runtime dependencies for this flow. `npm test` must pass.
    `prompts/chrome-capture.md`.
 3. `scripts/report-leagueloom.js` combines everything into `out/<league>-week-N.json` (every number
    in the report) and `out/<league>-week-N-prompt.md` (prompt + data).
-4. Claude writes the commentary and renders the PDF from that data. PDF rendering is not automated
-   yet: build an HTML page in the sample's layout and print it with Playwright (`page.pdf()`;
-   Chromium is preinstalled in cloud sessions).
+4. Claude writes the commentary into `out/<league>-week-N-commentary.json` (prose only; format in
+   `src/render.js` and the report spec) and `scripts/render-pdf.js` builds the PDF: tables and notes from the
+   data file, sans-serif (Liberation Sans/Arial; Inter is avoided because Chromium embeds it as Type 3),
+   printed with Playwright (Chromium is preinstalled in cloud sessions).
 
 ## Weekly run (run Tuesday or later; Yahoo weeks run Tue-Mon, stat corrections end Thursday)
 Report week W = last finished week. For each league, with `<slug>` = `drawing-dead` or `buzzards-bay`:
@@ -40,7 +41,9 @@ Report week W = last finished week. For each league, with `<slug>` = `drawing-de
    run writes the updated history file to `out/<slug>-history.json` (keep it, hand it to the user). Backfill past
    weeks with `--week N --history-only` (needs `matchups-N.json` and that week's player points); verify them with
    `verify-points.js --week N`. The connector only returns the newest 100 transactions, so history accumulates.
-5. Follow `prompts/weekly-report.md` using `out/<league>-week-N.json` to write the report.
+5. Follow `prompts/weekly-report.md` using `out/<league>-week-N.json` to write the commentary file, then
+   `node scripts/render-pdf.js out/<slug>-week-N.json --commentary out/<slug>-week-N-commentary.json`; fix its
+   warnings and look at every page.
 
 ## Facts and conventions
 - League rules, divisions, playoff settings live in `config/leagues.json`. Use numeric league keys

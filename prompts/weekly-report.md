@@ -13,7 +13,19 @@ the data, leave it out.
 ## Output: a PDF, same layout every week
 
 Aim for 2 pages; a 3rd page is fine when the season sections need it. Body text is 11pt or larger. When
-space is short, cut words before shrinking type, and never drop a matchup paragraph to save space.
+space is short, cut words before shrinking type, and never drop a matchup paragraph to save space. Use a
+sans-serif font (Helvetica or Arial; Liberation Sans on Linux) throughout.
+
+**How to produce it.** When `scripts/render-pdf.js` is available (the repo, or `app/` in the skill), don't
+lay out the PDF by hand: write only the prose into a commentary file and let the script build the tables
+from the data file. The commentary file is JSON:
+`{"subhead": "...", "matchups": {"<headline exactly as in the data>": "paragraph"}, "playoffNote": "...",
+"awards": {"teamOfTheWeek": "why", "playerOfTheWeek": "why", "dudOfTheWeek": "why", "benchBlunder": "why"},
+"aroundTheLeague": ["...", "..."], "waiverVerdicts": {"bestPickup": "...", ...}, "waiverNote": "..."}`.
+Prose may use `<b>` and `<i>`. Award winners, the combined Dud of the Week row, every table and every note
+come from the data, so the commentary never restates them as a table. Then run
+`node scripts/render-pdf.js out/<league>-week-N.json --commentary <file>`, fix any warning it prints (a
+missing paragraph or verdict), and look at every page. If page 1 overflows, shorten paragraphs.
 
 **Page 1**
 - Title: `<league.name> — Week <week> Commissioner's Report` (bold, dark navy).
