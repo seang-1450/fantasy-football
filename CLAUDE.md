@@ -58,3 +58,18 @@ regular chat (with code execution and the LeagueLoom connector) run this same fl
 bundles it with a copy of the code from `src/`, `scripts/`, `config/` and `prompts/` into
 `dist/fantasy-weekly-report.skill` (git-ignored). After changing any of those files, rebuild and re-upload
 the skill. The report spec shipped in the skill is `prompts/weekly-report.md`.
+
+## Reminders to give the user (standing instruction)
+The user wants these said out loud at the end of any session where they apply, not just written down:
+- **Skill rebuild.** If you changed anything under `src/`, `scripts/`, `config/`, `prompts/` or `skill/`, say so
+  plainly: "the claude.ai skills need a rebuild and re-upload: run `npm run build:skill`, then upload
+  `dist/fantasy-weekly-report.skill` (and `dist/yahoo-fantasy-standings-json.skill` if that skill changed)."
+  Run the build yourself and send the `.skill` file(s) when a file-delivery tool is available. The installed
+  skills are separate copies, so merging code to `main` does not update them.
+- **Skills that live only in claude.ai.** `yahoo-fantasy-week-player-json` is not in this repo. The standings skill
+  is, but the user may edit it in claude.ai; if they say they did, sync it back into
+  `skill/yahoo-fantasy-standings-json/SKILL.md` (installed copies are under `/root/.claude/skills/synced/` in
+  cloud sessions).
+- **Unpushed or unmerged work.** Say which branch the work is on and whether it is merged to `main`; new
+  sessions start from `main`.
+
