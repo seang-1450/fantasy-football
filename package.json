@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Weekly Yahoo Fantasy Football league report data, fetched via Pipedream Connect",
+  "description": "Weekly Commissioner's Report for two Yahoo Fantasy Football leagues (LeagueLoom connector + Yahoo page data)",
   "engines": {
     "node": ">=20.6"
   },
@@ -11,13 +11,7 @@
     "test": "node --test",
     "fixtures": "node scripts/make-fixtures.js",
     "preview": "node scripts/report.js --fixture league-a",
-    "connect": "node --env-file=.env scripts/connect-yahoo.js",
-    "capture": "node --env-file=.env scripts/capture.js",
-    "report": "node --env-file=.env scripts/report.js",
     "report:ll": "node scripts/report-leagueloom.js",
     "build:skill": "node scripts/build-skill.js"
-  },
-  "dependencies": {
-    "@pipedream/sdk": "^3.4.0"
   }
 }

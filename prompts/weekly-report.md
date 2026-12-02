@@ -1,7 +1,7 @@
 # Weekly Commissioner's Report: prompt
 
-Paste this prompt, then the contents of the week's data file (`report-data.json`, produced by
-the Pipedream workflow), into Claude. Ask for the finished report as a PDF (2 pages, a 3rd if needed).
+Paste this prompt, then the contents of the week's data file (`out/<league>-week-N.json`, produced by
+`scripts/report-leagueloom.js`), into Claude. Ask for the finished report as a PDF (2 pages, a 3rd if needed).
 
 ---
 

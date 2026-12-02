@@ -61,9 +61,9 @@ Report week W = last finished week. For each league, with `<slug>` = `drawing-de
   adapter and `verify-points.js`). Each league has a `slug` in `config/leagues.json` used
   for output file names.
 - Never put credentials in the repo. `.env`, `captures/` and `out/` are git-ignored.
-- Yahoo API access was applied for; once approved, `scripts/report.js` (Pipedream Connect) can
-  replace the connector + screenshot inputs. Pipedream Workflows shuts down March 2027, so only
-  the Connect scripts are long-term.
+- Yahoo API access was applied for. `src/fetch.js` + `src/parse.js` already read Yahoo Fantasy API JSON
+  through an injected `get(path)` (tested on the synthetic `fixtures/league-a`/`league-b`; `npm run preview`),
+  but there is no live client: once access is approved, write one that does Yahoo OAuth directly.
 
 ## claude.ai skills
 The weekly-report skill has three modes (full run, data only, writing only) so the data can be built on a cheaper

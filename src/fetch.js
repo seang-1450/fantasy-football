@@ -7,8 +7,8 @@ import {
  * Fetch and normalize everything needed for one league's weekly report.
  *
  * @param {(path: string) => Promise<object>} get  Returns Yahoo JSON for a path relative to
- *   https://fantasysports.yahooapis.com/fantasy/v2/ (injected so the same code runs live
- *   through Pipedream Connect and in tests against fixtures).
+ *   https://fantasysports.yahooapis.com/fantasy/v2/ (injected: tests and the offline
+ *   preview pass a fixture reader; a live Yahoo API client would pass its own).
  * @param {string} leagueKey e.g. "nfl.l.234519"
  * @param {number} [weekOverride] defaults to the last finished week
  */
