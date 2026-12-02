@@ -79,9 +79,13 @@ export function simulatePlayoffOdds({ standings, gamesPlayed, schedule = {}, rem
   const keys = base.map((t) => t.key);
   const randomWeeks = remainingWeeks.filter((w) => !schedule[w]);
 
-  const counts = new Map(base.map((t) => [t.key, { playoffs: 0, division: 0, wildcard: 0 }]));
+  const counts = new Map(base.map((t) => [t.key, { playoffs: 0, division: 0, wildcard: 0, win: 0, winMake: 0, loss: 0, lossMake: 0 }]));
+  const firstWeek = remainingWeeks[0];
+  const nextOpp = new Map(); // team -> next opponent (when that week's schedule is known)
+  for (const [x, y] of schedule[firstWeek] ?? []) { nextOpp.set(x, y); nextOpp.set(y, x); }
   for (let n = 0; n < sims; n++) {
     const sim = new Map(base.map((t) => [t.key, { ...t }]));
+    const wonNext = new Map();
     for (const week of remainingWeeks) {
       const pairs = schedule[week] ?? randomPairs(keys, rng);
       for (const [ka, kb] of pairs) {
@@ -90,6 +94,7 @@ export function simulatePlayoffOdds({ standings, gamesPlayed, schedule = {}, rem
         const sa = mean.get(ka) + sd * normal(rng);
         const sb = mean.get(kb) + sd * normal(rng);
         a.pf += sa; b.pf += sb;
+        if (week === firstWeek && schedule[week]) { wonNext.set(ka, sa > sb); wonNext.set(kb, sb > sa); }
         const same = a.divisionId === b.divisionId;
         if (sa > sb) { a.w++; b.l++; if (same) { a.dw++; b.dl++; } }
         else if (sb > sa) { b.w++; a.l++; if (same) { b.dw++; a.dl++; } }
@@ -100,6 +105,10 @@ export function simulatePlayoffOdds({ standings, gamesPlayed, schedule = {}, rem
       const c = counts.get(team.key);
       if (via === "division") { c.division++; c.playoffs++; }
       else if (via === "wildcard") { c.wildcard++; c.playoffs++; }
+      if (wonNext.has(team.key)) {
+        const won = wonNext.get(team.key);
+        if (won) { c.win++; if (via) c.winMake++; } else { c.loss++; if (via) c.lossMake++; }
+      }
     }
   }
 
@@ -116,6 +125,11 @@ export function simulatePlayoffOdds({ standings, gamesPlayed, schedule = {}, rem
       makePlayoffs: c.playoffs / sims,
       winDivision: c.division / sims,
       wildCard: c.wildcard / sims,
+      // "clinched"/"eliminated" here means in every simulated outcome, not a formal tiebreak proof
+      status: c.playoffs === sims ? "clinched" : c.playoffs === 0 ? "eliminated" : "alive",
+      nextOpponentKey: nextOpp.get(team.key) ?? null,
+      ifWinNextGame: c.win ? c.winMake / c.win : null,
+      ifLoseNextGame: c.loss ? c.lossMake / c.loss : null,
     };
   });
   return { sims, rows, randomWeeks };

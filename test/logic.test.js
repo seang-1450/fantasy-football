@@ -391,3 +391,17 @@ test("report CLI uses standings-page.json and surfaces its warnings", async () =
   writeFileSync(path.join(dir, "standings-page.json"), JSON.stringify(page));
   assert.match(run(), /warning: .*PF/);
 });
+
+test("conditional odds: winning the next game helps; clinched and eliminated teams are flagged", () => {
+  const sim = simulatePlayoffOdds({
+    standings: [S("a", 10, 0, 1500), S("b", 6, 4, 1250), S("c", 5, 5, 1240), S("d", 0, 10, 800)],
+    gamesPlayed: 10, remainingWeeks: [11, 12], schedule: { 11: [["b", "c"], ["a", "d"]] },
+    rules: { playoffTeams: 2, useDivisions: false, wildCardBy: "points" }, opts: { sims: 6000, seed: 3 },
+  });
+  const by = Object.fromEntries(sim.rows.map((r) => [r.key, r]));
+  assert.equal(by.b.nextOpponentKey, "c");
+  assert.ok(by.b.ifWinNextGame > by.b.ifLoseNextGame);
+  assert.ok(by.c.ifWinNextGame > by.c.ifLoseNextGame);
+  assert.equal(by.a.status, "clinched"); // 10-0 with no real threat is in under every simulated outcome
+  assert.equal(by.d.status, "eliminated");
+});
