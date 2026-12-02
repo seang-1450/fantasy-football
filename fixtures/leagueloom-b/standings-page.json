@@ -1,0 +1,57 @@
+{
+  "leagueId": "100002",
+  "teams": {
+    "1": {
+      "name": "Cubicle Warriors",
+      "streak": "W-3",
+      "moves": 5,
+      "rank": 1,
+      "record": [
+        8,
+        4,
+        0
+      ],
+      "pointsFor": 1442.96,
+      "pointsAgainst": 1402.96
+    },
+    "2": {
+      "name": "Reply All",
+      "streak": "L-2",
+      "moves": 8,
+      "rank": 2,
+      "record": [
+        7,
+        5,
+        0
+      ],
+      "pointsFor": 1365.7,
+      "pointsAgainst": 1325.7
+    },
+    "3": {
+      "name": "Synergy FC",
+      "streak": "W-3",
+      "moves": 11,
+      "rank": 4,
+      "record": [
+        4,
+        8,
+        0
+      ],
+      "pointsFor": 1431.8,
+      "pointsAgainst": 1391.8
+    },
+    "4": {
+      "name": "Circle Back",
+      "streak": "L-2",
+      "moves": 14,
+      "rank": 3,
+      "record": [
+        5,
+        7,
+        0
+      ],
+      "pointsFor": 1467.59,
+      "pointsAgainst": 1427.59
+    }
+  }
+}

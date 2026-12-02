@@ -254,6 +254,11 @@ for (const L of leagues) {
       timestamp: Date.parse(tx.ts), date: tx.ts,
     };
   }), count: txs.length });
+  out(llDir, "standings-page.json", { leagueId: L.leagueId, teams: Object.fromEntries(L.teams.map((t, i) => [String(t.id), {
+    name: t.name, ...(t.div ? { division: L.divisions.find((d) => d.id === t.div).name, divisionRecord: [t.dw, t.dl, 0] } : {}),
+    streak: i % 2 ? "L-2" : "W-3", moves: 5 + i * 3, rank: ranked.findIndex((r) => r.id === t.id) + 1,
+    record: [t.w, t.l, 0], pointsFor: ptsFor[t.id], pointsAgainst: r2(ptsFor[t.id] - 40),
+  }])) });
   out(llDir, "player-points.json", Object.fromEntries(L.teams.flatMap((t) => rosters.get(t.id).map((p) => [p.key, p.points]))));
 
 }

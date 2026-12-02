@@ -94,14 +94,24 @@ export function buildReport(raw, config = {}) {
       opts: cfg,
     });
     const known = remainingWeeks.filter((w) => schedule[w]);
-    const pieces = [
-      `Odds from ${sim.sims.toLocaleString("en-US")} simulations of ${weeksText(remainingWeeks)}: each weekly score ~ Normal(${cfg.teamWeight} x team avg + ${round2(1 - cfg.teamWeight)} x league avg, SD ${cfg.sd})`,
-      known.length ? `real ${weeksText(known)} matchups` : null,
-      sim.randomWeeks.length ? `random ${weeksText(sim.randomWeeks)} pairings` : null,
-      useDivisions ? "Division tiebreak: record, division record, points" : null,
+    const nameByKey = new Map(standings.map((x) => [x.key, x.name]));
+    const sentences = [
+      `Odds from ${sim.sims.toLocaleString("en-US")} simulations of ${weeksText(remainingWeeks)}: each weekly score is drawn from Normal(${cfg.teamWeight} x team avg + ${round2(1 - cfg.teamWeight)} x league avg, SD ${cfg.sd}).`,
+      known.length && sim.randomWeeks.length
+        ? `Uses real ${weeksText(known)} matchups and random ${weeksText(sim.randomWeeks)} pairings.`
+        : known.length ? `Uses real ${weeksText(known)} matchups.` : sim.randomWeeks.length ? `Uses random ${weeksText(sim.randomWeeks)} pairings.` : null,
+      useDivisions ? "Division tiebreak: record, division record, points." : null,
     ].filter(Boolean);
+    // Wild-card bubble: how far the last team in is ahead of the first team out (by points).
+    const wc = sim.rows.filter((r) => r.tier === "wildcard");
+    const lastIn = wc.at(-1);
+    const firstOut = sim.rows.find((r) => r.tier === "out");
+    const bubble = lastIn && firstOut
+      ? { lastIn: { team: lastIn.name, pointsFor: lastIn.pointsFor }, firstOut: { team: firstOut.name, pointsFor: firstOut.pointsFor }, gap: round2(lastIn.pointsFor - firstOut.pointsFor) }
+      : null;
     playoffPicture = {
-      methodNote: pieces.join(", ") + ".",
+      methodNote: sentences.join(" "),
+      bubble,
       legend: (useDivisions
         ? `Green = division leader (seeds 1-${sim.rows.filter((r) => r.tier === "division").length}). Gold = wild card (top ${cfg.playoff.wildCardBy ?? cfg.wildCardBy} among non-division winners).`
         : `Top ${playoffTeams} teams make the playoffs.`) + (cfg.playoff.byes ? ` Top ${cfg.playoff.byes} seeds get a first-round bye.` : ""),
@@ -113,6 +123,9 @@ export function buildReport(raw, config = {}) {
         makePlayoffsText: fmtPct(r.makePlayoffs),
         winDivisionText: fmtPct(r.winDivision),
         wildCardText: fmtPct(r.wildCard),
+        nextOpponent: r.nextOpponentKey ? nameByKey.get(r.nextOpponentKey) ?? null : null,
+        ifWinNextGameText: r.ifWinNextGame == null ? null : fmtPct(r.ifWinNextGame),
+        ifLoseNextGameText: r.ifLoseNextGame == null ? null : fmtPct(r.ifLoseNextGame),
       })),
     };
   }

@@ -25,10 +25,16 @@ the data, leave it out.
 1. **Playoff Picture (after Week N)**: from `playoffPicture.rows`: Seed, Team (Manager),
    W-L (`record`), PF (`pointsFor`), Make Playoffs (`makePlayoffsText`), Win Division
    (`winDivisionText`), Wild Card (`wildCardText`). Shade rows by `tier`: `division` green,
-   `wildcard` gold, `out` white. Italic note under it: `playoffPicture.legend` then
-   `playoffPicture.methodNote`. If `playoffPicture` is null, skip the table.
+   `wildcard` gold, `out` white. Show the seed number for `division` and `wildcard` rows and an
+   en dash (–) in the Seed column for `out` rows. Italic note under it: `playoffPicture.legend` then
+   `playoffPicture.methodNote` exactly as written. Add one short sentence on who has clinched
+   (`status: "clinched"`) and the odds swing for the most interesting bubble team using
+   `ifWinNextGameText` / `ifLoseNextGameText` ("B Savage: 94% with a Week 13 win, 64% with a loss").
+   If `playoffPicture` is null, skip the table.
 2. **Weekly Awards** from `awards`: Team of the Week (`teamOfTheWeek`), Player of the Week
-   (`playerOfTheWeek`), Dud of the Week (`dudsOfTheWeek`, one or both), Bench Blunder
+   (`playerOfTheWeek`), Dud of the Week (`dudsOfTheWeek` lists the top three misses; if two
+   are on the same team, combine them into one row, e.g. "Josh Allen & Ja'Marr Chase: 5.54 combined on a
+   42.58 projection"; otherwise show the top one or two), Bench Blunder
    (`benchBlunder`). Columns: Award, Winner, Why (one punchy sentence from the data).
 3. **Waiver Wire Report** from `waivers.awards`: Best Pickup, Best Bargain, Best Freebie,
    Right Call/Wrong Lineup (`rightCallWrongLineup`), Worst Pickup, Overpay of the Week.
@@ -50,6 +56,11 @@ the data, leave it out.
 - `margin`: final margin of victory.
 
 ## Voice for the matchup paragraphs
+
+- Headlines and tables use team names. In the prose, refer to people by manager name ("Dana", "john",
+  "Sean G") the way a commissioner would, and use the team name when it reads better. Use
+  `playoffPicture.bubble` (the last wild-card team's points lead over the first team out) when the race for
+  the last seed matters.
 
 - Dry, specific, a little merciless, never cruel about anything but fantasy decisions.
 - Lead with the story of the game (bench blunders, a perfect lineup that flips the result,

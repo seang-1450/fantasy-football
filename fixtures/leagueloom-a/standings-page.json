@@ -1,0 +1,119 @@
+{
+  "leagueId": "100001",
+  "teams": {
+    "1": {
+      "name": "Gridiron Gang",
+      "division": "East",
+      "divisionRecord": [
+        4,
+        1,
+        0
+      ],
+      "streak": "W-3",
+      "moves": 5,
+      "rank": 1,
+      "record": [
+        9,
+        3,
+        0
+      ],
+      "pointsFor": 1383.82,
+      "pointsAgainst": 1343.82
+    },
+    "2": {
+      "name": "Fourth & Long",
+      "division": "East",
+      "divisionRecord": [
+        2,
+        3,
+        0
+      ],
+      "streak": "L-2",
+      "moves": 8,
+      "rank": 4,
+      "record": [
+        6,
+        6,
+        0
+      ],
+      "pointsFor": 1479,
+      "pointsAgainst": 1439
+    },
+    "3": {
+      "name": "Blitz Krieg",
+      "division": "East",
+      "divisionRecord": [
+        3,
+        2,
+        0
+      ],
+      "streak": "W-3",
+      "moves": 11,
+      "rank": 2,
+      "record": [
+        8,
+        4,
+        0
+      ],
+      "pointsFor": 1413.43,
+      "pointsAgainst": 1373.43
+    },
+    "4": {
+      "name": "Hail Mary Hopefuls",
+      "division": "West",
+      "divisionRecord": [
+        3,
+        2,
+        0
+      ],
+      "streak": "L-2",
+      "moves": 14,
+      "rank": 3,
+      "record": [
+        7,
+        5,
+        0
+      ],
+      "pointsFor": 1409.9,
+      "pointsAgainst": 1369.9
+    },
+    "5": {
+      "name": "Punt Gods",
+      "division": "West",
+      "divisionRecord": [
+        1,
+        4,
+        0
+      ],
+      "streak": "W-3",
+      "moves": 17,
+      "rank": 6,
+      "record": [
+        3,
+        9,
+        0
+      ],
+      "pointsFor": 1425.03,
+      "pointsAgainst": 1385.03
+    },
+    "6": {
+      "name": "Touchdown Jesus",
+      "division": "West",
+      "divisionRecord": [
+        2,
+        3,
+        0
+      ],
+      "streak": "L-2",
+      "moves": 20,
+      "rank": 5,
+      "record": [
+        5,
+        7,
+        0
+      ],
+      "pointsFor": 1374.93,
+      "pointsAgainst": 1334.93
+    }
+  }
+}

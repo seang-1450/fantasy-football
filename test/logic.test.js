@@ -315,3 +315,93 @@ test("league config: both real leagues have 3 divisions of 4 covering all 12 tea
   }
   assert.equal(cfg["470.l.234519"].playoffWeeks, "15-17");
 });
+
+test("CLI scripts accept the combined { players, benchTotals } file from the Yahoo capture skill", async () => {
+  const { execFileSync } = await import("node:child_process");
+  const { mkdtempSync, writeFileSync, cpSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const path = await import("node:path");
+  const dir = mkdtempSync(path.join(tmpdir(), "ffl-"));
+  cpSync(new URL("../fixtures/leagueloom-a/", import.meta.url), dir, { recursive: true });
+  const bare = JSON.parse(readFileSync(path.join(dir, "player-points.json"), "utf8"));
+  // true bench totals from the fixture lineups
+  const m = JSON.parse(readFileSync(path.join(dir, "matchups-12.json"), "utf8"));
+  const benchTotals = {};
+  for (const t of m.matchups.flatMap((g) => [g.home, g.away])) {
+    benchTotals[t.teamName] = Math.round(t.players.filter((p) => !p.starter).reduce((s, p) => s + bare[p.playerId], 0) * 100) / 100;
+  }
+  const combined = path.join(dir, "combined.json");
+  writeFileSync(combined, JSON.stringify({ players: bare, benchTotals }));
+  const out = execFileSync("node", ["scripts/verify-points.js", dir, "--points", combined], { cwd: new URL("..", import.meta.url).pathname }).toString();
+  assert.match(out, /All checks passed/);
+  assert.doesNotMatch(out, /no page total/); // bench totals were picked up from the combined file
+  // a wrong bench total must fail
+  benchTotals[Object.keys(benchTotals)[0]] += 5;
+  writeFileSync(combined, JSON.stringify({ players: bare, benchTotals }));
+  assert.throws(() => execFileSync("node", ["scripts/verify-points.js", dir, "--points", combined], { cwd: new URL("..", import.meta.url).pathname, stdio: "pipe" }));
+  execFileSync("node", ["scripts/report-leagueloom.js", dir, "--league", "470.l.100001", "--points", combined], { cwd: new URL("..", import.meta.url).pathname });
+});
+
+// ---------- standings page (yahoo-fantasy-standings-json skill) ----------
+import { checkStandingsPage, fromStandingsPage } from "../src/standings-page.js";
+
+test("standings page JSON becomes streaks/moves and division records", () => {
+  const page = ll("standings-page.json");
+  const { standingsExtras, divisionRecords } = fromStandingsPage(page);
+  assert.equal(Object.keys(standingsExtras).length, 6);
+  assert.deepEqual(divisionRecords["1"], [4, 1, 0]);
+  assert.match(standingsExtras["1"].streak, /^[WL]-\d+$/);
+});
+
+test("standings page check passes when consistent and flags misreads", () => {
+  const ctx = { leagueInfo: ll("league-info.json"), standings: ll("standings.json"),
+    configDivisions: { 1: "A", 2: "A", 3: "A", 4: "B", 5: "B", 6: "B" } };
+  assert.deepEqual(checkStandingsPage(ll("standings-page.json"), ctx), []);
+
+  const bad = ll("standings-page.json");
+  bad.teams["2"].name = "Somebody Else";          // wrong team number
+  bad.teams["3"].record = [0, 12, 0];             // record disagrees with connector
+  bad.teams["4"].pointsFor += 10;                 // PF disagrees
+  bad.teams["5"].division = "East";               // moves a team into the other division
+  delete bad.teams["6"];                          // missing team
+  const w = checkStandingsPage(bad, ctx).join(" | ");
+  assert.match(w, /Somebody Else/);
+  assert.match(w, /differs from the connector's/);
+  assert.match(w, /PF/);
+  assert.match(w, /missing team 6/);
+  assert.match(w, /Division grouping/);
+});
+
+test("report CLI uses standings-page.json and surfaces its warnings", async () => {
+  const { execFileSync } = await import("node:child_process");
+  const { mkdtempSync, writeFileSync, cpSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const path = await import("node:path");
+  const dir = mkdtempSync(path.join(tmpdir(), "ffl-"));
+  cpSync(new URL("../fixtures/leagueloom-a/", import.meta.url), dir, { recursive: true });
+  const cwd = new URL("..", import.meta.url).pathname;
+  const run = () => execFileSync("node", ["scripts/report-leagueloom.js", dir, "--league", "470.l.100001", "--points", path.join(dir, "player-points.json")], { cwd }).toString();
+  assert.doesNotMatch(run(), /standings page/i);
+  const rep = JSON.parse(readFileSync(path.join(cwd, "out", "sunday-funday-league-week-12.json"), "utf8"));
+  assert.ok(rep.seasonFacts.mostMoves.moves > 0);
+  assert.ok(rep.matchups[0].winner.streak);
+
+  const page = JSON.parse(readFileSync(path.join(dir, "standings-page.json"), "utf8"));
+  page.teams["1"].pointsFor += 99;
+  writeFileSync(path.join(dir, "standings-page.json"), JSON.stringify(page));
+  assert.match(run(), /warning: .*PF/);
+});
+
+test("conditional odds: winning the next game helps; clinched and eliminated teams are flagged", () => {
+  const sim = simulatePlayoffOdds({
+    standings: [S("a", 10, 0, 1500), S("b", 6, 4, 1250), S("c", 5, 5, 1240), S("d", 0, 10, 800)],
+    gamesPlayed: 10, remainingWeeks: [11, 12], schedule: { 11: [["b", "c"], ["a", "d"]] },
+    rules: { playoffTeams: 2, useDivisions: false, wildCardBy: "points" }, opts: { sims: 6000, seed: 3 },
+  });
+  const by = Object.fromEntries(sim.rows.map((r) => [r.key, r]));
+  assert.equal(by.b.nextOpponentKey, "c");
+  assert.ok(by.b.ifWinNextGame > by.b.ifLoseNextGame);
+  assert.ok(by.c.ifWinNextGame > by.c.ifLoseNextGame);
+  assert.equal(by.a.status, "clinched"); // 10-0 with no real threat is in under every simulated outcome
+  assert.equal(by.d.status, "eliminated");
+});
