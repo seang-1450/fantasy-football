@@ -17,12 +17,31 @@ cp(`skill/${name}/references/data-formats.md`, "references/data-formats.md");
 cp("prompts/weekly-report.md", "references/report-spec.md"); // single source of truth
 cp("prompts/chrome-capture.md", "references/chrome-capture.md");
 
-for (const f of ["analysis", "lineup", "playoffs", "report", "leagueloom", "standings-page", "history", "stories"]) cp(`src/${f}.js`, `app/src/${f}.js`);
+for (const f of ["analysis", "lineup", "playoffs", "report", "leagueloom", "standings-page", "history", "stories", "points"]) cp(`src/${f}.js`, `app/src/${f}.js`);
 for (const f of ["report-leagueloom", "verify-points", "check-report-data"]) cp(`scripts/${f}.js`, `app/scripts/${f}.js`);
 cp("config/leagues.json", "app/config/leagues.json");
 cp("prompts/weekly-report.md", "app/prompts/weekly-report.md");
 cp("fixtures/leagueloom-a", "app/examples/leagueloom-a");
 writeFileSync(path.join(out, "app", "package.json"), '{ "type": "module", "private": true }\n');
+
+
+// Fail the build if any bundled file imports a module that was not copied (a missing file only shows up when the
+// skill is run, in somebody's chat).
+import { readFileSync as readF, statSync } from "node:fs";
+import { dirname } from "node:path";
+function* jsFiles(dir) {
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) yield* jsFiles(p);
+    else if (p.endsWith(".js")) yield p;
+  }
+}
+for (const file of jsFiles(path.join(out, "app"))) {
+  for (const m of readF(file, "utf8").matchAll(/(?:import|from)\s*(?:[^"']*?\s)?["'](\.{1,2}\/[^"']+)["']/g)) {
+    const target = path.resolve(dirname(file), m[1]);
+    try { statSync(target); } catch { throw new Error(`Bundled ${path.relative(out, file)} imports ${m[1]}, which was not copied into the skill`); }
+  }
+}
 
 // A second, standalone skill (no bundled code): the standings page reader.
 const second = "yahoo-fantasy-standings-json";

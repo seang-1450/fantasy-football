@@ -53,7 +53,9 @@ player id, or the exact name for defenses.
 {"40901":{"points":23.70,"projected":9.77,"stats":"2 Rec TD, 87 Rec Yds, 6 Rec"},
  "Patriots":{"points":12,"projected":7.88,"stats":"2 Fum Rec, Pts Allow 7-13, 2 Sack"}}
 ```
-A bare number also works (`"40901": 23.7`). Use ids as in `470.p.<id>`, or the plain number.
+A bare number also works (`"40901": 23.7`). An entry with `points: null` is a player with no reading
+(bye week, inactive) and counts as 0; the verification totals confirm it. Defense keys may be the nickname
+(`"Bears"`) or the city Yahoo sometimes shows (`"Chicago"`). Use ids as in `470.p.<id>`, or the plain number.
 
 `bench-totals.json` (only if not inside the combined file): `{"Hammer Time":42.40,"Let James Cook":59.02}`
 

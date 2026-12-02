@@ -1,3 +1,4 @@
+import { findPointsKey, isCityKey, readEntry } from "./points.js";
 // Adapter: LeagueLoom connector output (JSON from its fantasy_* tools) -> the same "raw"
 // league shape that src/fetch.js produces from Yahoo's API, so buildReport() works on either.
 //
@@ -55,21 +56,20 @@ export function adaptLeagueLoom({ leagueInfo, standings, matchups, future = {}, 
   }));
 
   // Player points can be keyed by playerId or by exact player name (e.g. transcribed from screenshots).
-  const keysFor = (p) => [p.playerId, String(p.playerId).split(".p.")[1], p.name].filter(Boolean);
-  const pointsFor = (p) => {
-    if (!playerPoints) return undefined;
-    const k = keysFor(p).find((key) => playerPoints[key] !== undefined);
-    return k === undefined ? undefined : playerPoints[k];
-  };
   const used = new Set();
+  const claimed = new Set(); // city-style defense keys already taken (e.g. "Los Angeles" can only be one team)
+  const noReading = [];
   // A points entry is a number, or { points, projected?, stats? } (stats = e.g. "2 Rec TD, 87 Rec Yds, 6 Rec").
+  // An entry that is present but has no points (a bye week, an inactive player) counts as 0; the team-total
+  // checks (verify-points) are what prove that right. A player with no entry at all stays unknown (null).
   const entryFor = (p) => {
-    const raw = pointsFor(p);
-    if (raw === undefined) return { points: null, projected: null, statLine: null };
-    used.add(keysFor(p).find((key) => playerPoints[key] !== undefined));
-    return typeof raw === "object" && raw !== null
-      ? { points: raw.points ?? null, projected: raw.projected ?? null, statLine: raw.stats ?? null }
-      : { points: raw, projected: null, statLine: null };
+    const key = playerPoints ? findPointsKey(playerPoints, p, claimed) : undefined;
+    if (key === undefined) return { points: null, projected: null, statLine: null };
+    used.add(key);
+    if (isCityKey(key, p)) claimed.add(key);
+    const e = readEntry(playerPoints[key]);
+    if (e.noReading) noReading.push(p.name);
+    return { points: e.points, projected: e.projected, statLine: e.statLine };
   };
   const rosters = {};
   for (const m of matchups.matchups) {
@@ -90,6 +90,7 @@ export function adaptLeagueLoom({ leagueInfo, standings, matchups, future = {}, 
   if (playerPoints) {
     const missing = Object.values(rosters).flatMap((r) => r.players.filter((p) => p.points === null).map((p) => `${p.name} (${r.teamName})`));
     if (missing.length) warnings.push(`No points supplied for ${missing.length} players, so those teams' bench/lineup analysis is skipped: ${missing.slice(0, 12).join(", ")}${missing.length > 12 ? ", ..." : ""}.`);
+    if (noReading.length) warnings.push(`${noReading.length} players had no reading in the points file (counted as 0; usually a bye week or an inactive player, which the starters/bench total checks confirm).`);
     const unknown = Object.keys(playerPoints).filter((k) => !used.has(k));
     if (unknown.length) warnings.push(`Points supplied for names/ids that match no player in this week's matchups (typo?): ${unknown.slice(0, 12).join(", ")}.`);
   }

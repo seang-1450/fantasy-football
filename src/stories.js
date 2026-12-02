@@ -48,7 +48,10 @@ export function boomerangs(history, week) {
         type: "boomerang",
         week: add.week,
         teams: [label.team],
-        score: 10 + (away ?? 0) / 10,
+        // Better stories: real FAAB money spent on the buy-back, a quick turnaround, happening this week, and
+        // the player doing something (or having done something for others) in between.
+        score: 10 + (add.faab > 0 ? 3 + add.faab / 2 : 0) + (add.week - drop.week <= 3 ? 1 : 0) + (add.week === week ? 2 : 0) +
+          Math.min((away ?? 0) / 10, 5) + (now?.started && (now.points ?? 0) >= 15 ? 2 : 0),
         summary: `${who(label)} dropped ${a.name} in Week ${drop.week} and re-added him in Week ${add.week} (${cost(add.faab)})` +
           (away !== null ? `; he scored ${away} for other teams in between` : "") +
           (now ? `; this week he scored ${now.points ?? "?"} ${now.started ? "as a starter" : "on the bench"}` : ""),

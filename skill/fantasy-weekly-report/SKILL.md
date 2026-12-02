@@ -86,6 +86,11 @@ or transcribe screenshots, producing the same shape.
 Ask the user to **upload** the JSON as a file rather than pasting a large block (an upload lands
 in the sandbox, so nothing has to be retyped).
 
+Tip for the player skill: it needs each week's matchup pairings. Yahoo's matchup page may not list them and
+`/scoreboard` can 404, so take the pairings from `fantasy_get_matchups`; the team number at the end of each
+teamId (`...t.9` -> `9`) is the `mid1` / `mid2` value. These pairings have been checked against official scores
+for every matchup in two leagues and two weeks.
+
 **Standings page.** If the user's `yahoo-fantasy-standings-json` skill is available, run it for
 each league. It returns streaks, move counts, division records and division names for every team;
 save its JSON as `data/<folder>/standings-page.json`. The build step cross-checks it against the
@@ -106,7 +111,9 @@ node scripts/verify-points.js data/<folder> --points data/<folder>/player-points
 Each team's starters must equal its official score and its bench must equal the page's bench
 total (the `benchTotals` in the points file; pass `--bench file.json` only if they come separately). A `BAD` line means a misread number (the line names the team) or a player that sits in a
 different slot than the page shows. "NO POINTS" or an unmatched entry usually means a name or id
-typo, most often a team defense. Resolve every one with the user before continuing. Showing the
+typo, most often a team defense. A player with a **present entry but no points** (`points: null`: a bye week or inactive player) is counted as 0
+and listed as a "no reading"; the totals above prove it right when they say OK, and fail if a null was hiding
+real points. Defenses may be keyed by nickname ("Bears") or city ("Chicago"); both work. Resolve every one with the user before continuing. Showing the
 user a clean verification is what makes the rest of the report trustworthy.
 
 ## 5. Build the data file
@@ -129,7 +136,7 @@ Your best commissioner lines need earlier weeks: a team buying back a player it 
 wrong both times, a dropped player who thrived elsewhere, and (in future seasons) who is winning a trade. The
 season history file records each finished week's lineups and points plus every transaction seen, and the
 build step turns it into `stories` and `playerHistory` in the data file. Chats don't remember anything, so
-the file travels with the user: pass last run's file with `--history`, and hand back the updated
+the file travels with the user (about 30 KB per league-week, so a full season is roughly 0.4 MB per league): pass last run's file with `--history`, and hand back the updated
 `out/<league>-history.json` each time. Without one, the report still works and says stories are unavailable.
 
 **Backfill.** To make stories work from the first run, ask the user for the last two or three finished weeks

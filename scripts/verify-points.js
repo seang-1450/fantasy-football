@@ -5,6 +5,7 @@
 // and points entries that match nobody.
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
+import { findPointsKey, isCityKey, readEntry } from "../src/points.js";
 
 const args = process.argv.slice(2);
 const dir = path.resolve(args[0]);
@@ -25,19 +26,30 @@ const m = JSON.parse(readFileSync(path.join(dir, `matchups-${week}.json`), "utf8
 
 const r2 = (n) => Math.round(n * 100) / 100;
 const used = new Set();
-const get = (p) => {
-  const k = [p.playerId, p.playerId.split(".p.")[1], p.name].find((key) => points[key] !== undefined);
-  if (k !== undefined) used.add(k);
-  const e = k === undefined ? undefined : points[k];
-  return e === undefined ? null : typeof e === "object" ? e.points : e;
+const noReadingNames = new Set();
+const cache = new Map(); // a player is looked up several times; a city-style defense key may be claimed only once
+const get = (p, claimed) => {
+  if (cache.has(p.playerId)) return cache.get(p.playerId);
+  const k = findPointsKey(points, p, claimed);
+  let value = null; // no entry at all: unknown
+  if (k !== undefined) {
+    used.add(k);
+    if (isCityKey(k, p)) claimed.add(k);
+    const e = readEntry(points[k]);
+    if (e.noReading) noReadingNames.add(p.name);
+    value = e.points;
+  }
+  cache.set(p.playerId, value);
+  return value;
 };
 let bad = 0;
+const claimed = new Set();
 console.log(`Week ${week}`);
 for (const game of m.matchups) {
   for (const t of [game.home, game.away]) {
     const ps = t.players ?? [];
-    const missing = ps.filter((p) => get(p) === null).map((p) => p.name);
-    const sum = (list) => r2(list.reduce((s, p) => s + (get(p) ?? 0), 0));
+    const missing = ps.filter((p) => get(p, claimed) === null).map((p) => p.name);
+    const sum = (list) => r2(list.reduce((s, p) => s + (get(p, claimed) ?? 0), 0));
     const starters = sum(ps.filter((p) => p.starter));
     const benchSum = sum(ps.filter((p) => !p.starter));
     const okS = Math.abs(starters - t.points) < 0.005;
@@ -52,6 +64,7 @@ for (const game of m.matchups) {
   }
 }
 const unused = Object.keys(points).filter((k) => !used.has(k));
+if (noReadingNames.size) console.log(`\n${noReadingNames.size} players had no reading (counted as 0, e.g. bye weeks); the totals above confirm it where they say OK.`);
 console.log(unused.length ? `\nEntries that match no player: ${unused.join(", ")}` : "\nEvery points entry matched a rostered player.");
 console.log(bad ? `\n${bad} team(s) need attention.` : "\nAll checks passed.");
 process.exit(bad ? 1 : 0);

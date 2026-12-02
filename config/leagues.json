@@ -38,7 +38,8 @@
       "9": "Quads",
       "5": "Quads",
       "3": "Quads"
-    }
+    },
+    "slug": "drawing-dead"
   },
   "470.l.234519": {
     "name": "Buzzards Bay Fantasy Football",
@@ -85,6 +86,7 @@
       "9": "Division 3"
     },
     "lastRegularWeek": 14,
-    "playoffWeeks": "15-17"
+    "playoffWeeks": "15-17",
+    "slug": "buzzards-bay"
   }
 }

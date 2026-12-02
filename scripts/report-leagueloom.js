@@ -64,7 +64,7 @@ const raw = adaptLeagueLoom({
   config,
 });
 
-const slug = (config.name ?? raw.meta.name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const slug = config.slug ?? (config.name ?? raw.meta.name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 mkdirSync(path.join(root, "out"), { recursive: true });
 
 // Add this week to the season history (starting a new file if none was given), and save it.

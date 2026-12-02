@@ -19,7 +19,8 @@ Node 20.6+, no runtime dependencies for this flow. `npm test` must pass.
 ## Weekly run (run Tuesday or later; Yahoo weeks run Tue-Mon, stat corrections end Thursday)
 Report week W = last finished week. For each league, with `<slug>` = `drawing-dead` or `buzzards-bay`:
 1. Call these LeagueLoom tools with `response_format: "json"` and save each result exactly as
-   returned into `captures/<slug>/` (git-ignored, so it is gone when a session ends):
+   returned into `captures/<slug>/` (a result too big to display, like `fantasy_get_transactions` with limit 100, is
+   saved by the harness to a file whose path it prints: copy that file instead of retyping it) (git-ignored, so it is gone when a session ends):
    `fantasy_get_league_info` -> `league-info.json`; `fantasy_get_standings` -> `standings.json`;
    `fantasy_get_transactions` (limit 100) -> `transactions.json`;
    `fantasy_get_matchups` week W with `include_players: true` -> `matchups-W.json`;
@@ -48,6 +49,9 @@ Report week W = last finished week. For each league, with `<slug>` = `drawing-de
 - Buzzards Bay tiebreakers start with head-to-head, which the odds simulation does not model.
 - Known gap: players with Yahoo "IR" status on the bench can't start in leagues with no IR slots;
   that is not yet excluded from the perfect lineup.
+- Player-points files: an entry with `points: null` is a no-reading zero (bye, inactive), proven by the totals;
+  defenses may be keyed by nickname or city (`src/points.js`). Each league has a `slug` in `config/leagues.json` used
+  for output file names.
 - Never put credentials in the repo. `.env`, `captures/` and `out/` are git-ignored.
 - Yahoo API access was applied for; once approved, `scripts/report.js` (Pipedream Connect) can
   replace the connector + screenshot inputs. Pipedream Workflows shuts down March 2027, so only
@@ -86,7 +90,18 @@ The user wants these said out loud at the end of any session where they apply, n
   (models imitate examples better than adjectives like "dry"). Choose ones that show different moves: a bench
   blunder story, a blowout, a close game with a swap. Ask the user which paragraphs they like best and keep the
   rule that every number still comes from the data file. Then rebuild and re-upload the skill (see reminders).
-- **Prior-week callbacks: built** (history file, `src/history.js`, `src/stories.js`). Still to do: backfill the real
-  leagues' past weeks with the user, and verify the trade finder against a real Yahoo trade (none yet; the deadline
-  passed Nov 28).
+- **Prior-week callbacks: built and backfilled** (history file, `src/history.js`, `src/stories.js`). Weeks 10 and 11 of
+  both leagues were backfilled on 2026-12-02 and Drawing Dead's week 12 is in its history; Buzzards Bay has no week 12
+  yet. Files are `out/<slug>-history.json` (about 30 KB per league-week); the user keeps them. Still to do: verify the
+  trade finder against a real Yahoo trade (none yet; the deadline passed Nov 28).
+- **CHECK the `yahoo-fantasy-week-player-json` skill (lives only in claude.ai, user asked for this note).** A chat
+  session running it found its method fails: the league `/matchup` page has no "View Matchup" links (a text search
+  returned 0 hits), the only `mid1`/`mid2` links are prev/next for the user's own matchup, and `/scoreboard?week=10`
+  returns "The document you requested was not found." What worked: take pairings from the connector's
+  `fantasy_get_matchups` (the team number at the end of each teamId is the `mid` value) and fetch each matchup's
+  player tables with in-page fetches in the signed-in Chrome (the bench table is already in the HTML, no
+  "Show Bench Players" click). The session only checked 1 of 24 matchups against final scores; the 2026-12-02 backfill
+  verified all 48 team-weeks (starters = official score, bench = page total), so that approach is sound. Remaining:
+  update the skill's method text in claude.ai (it cannot be changed from this repo) and re-sync its description
+  here if it is ever added to `skill/`.
 
