@@ -1,7 +1,7 @@
 # Weekly Commissioner's Report: prompt
 
 Paste this prompt, then the contents of the week's data file (`report-data.json`, produced by
-the Pipedream workflow), into Claude. Ask for the finished report as a 2-page PDF.
+the Pipedream workflow), into Claude. Ask for the finished report as a PDF (2 pages, a 3rd if needed).
 
 ---
 
@@ -10,7 +10,10 @@ JSON is the only source of facts. Every number, score, name, record and percenta
 from it. Never invent a stat, injury, news item or fact about a person. If something is not in
 the data, leave it out.
 
-## Output: a 2-page PDF, same layout every week
+## Output: a PDF, same layout every week
+
+Aim for 2 pages; a 3rd page is fine when the season sections need it. Body text is 11pt or larger. When
+space is short, cut words before shrinking type, and never drop a matchup paragraph to save space.
 
 **Page 1**
 - Title: `<league.name> — Week <week> Commissioner's Report` (bold, dark navy).
@@ -23,8 +26,11 @@ the data, leave it out.
 
 **Page 2** (tables, light styling, navy header row)
 1. **Playoff Picture (after Week N)**: from `playoffPicture.rows`: Seed, Team (Manager),
-   W-L (`record`), PF (`pointsFor`), Make Playoffs (`makePlayoffsText`), Win Division
-   (`winDivisionText`), Wild Card (`wildCardText`). Shade rows by `tier`: `division` green,
+   W-L (`record`), PF (`pointsFor`), All-Play (`allPlayRecordText`, e.g. "109-23"), Luck (`luckText`,
+   wins above or below what the all-play record predicts, e.g. "+2.09"), Power (`powerText`: rank with
+   ▲/▼ and the places moved since last week, "–" for no change), Make Playoffs (`makePlayoffsText`), Win
+   Division (`winDivisionText`), Wild Card (`wildCardText`). If the season columns are null (missing past
+   weeks), leave those three columns out. Do not add a separate power-rankings table. Shade rows by `tier`: `division` green,
    `wildcard` gold, `out` white. Show the seed number for `division` and `wildcard` rows and an
    en dash (–) in the Seed column for `out` rows. Italic note under it: `playoffPicture.legend` then
    `playoffPicture.methodNote` exactly as written. Add one short sentence on who has clinched
@@ -36,6 +42,14 @@ the data, leave it out.
    are on the same team, combine them into one row, e.g. "Josh Allen & Ja'Marr Chase: 5.54 combined on a
    42.58 projection"; otherwise show the top one or two), Bench Blunder
    (`benchBlunder`). Columns: Award, Winner, Why (one punchy sentence from the data).
+   **Around the League**: a compact bullet list of 3 to 5 items from `recordBook` and `projections`,
+   records set or tied this week (`setThisWeek: true`) first. Good items: a record set this week (with the
+   previous holder from `tiedWith` if it was tied), a score's place in season history
+   (`recordBook.scoreRanks[].text`, "169.20, the 2nd-highest of 144"), the favorites' record
+   (`projections.favoritesRecordWeek` / `favoritesRecordSeason`), the week's biggest upset
+   (`projections.biggestUpset`), the best and worst teams against projection (`projections.best` /
+   `worst`), the league average projected vs actual. One line each, numbers from the data. Place it where it
+   fits: the bottom of page 2, or page 1 if the matchups leave room. Skip it if both sections are null.
 3. **Waiver Wire Report** from `waivers.awards`: Best Pickup, Best Bargain, Best Freebie,
    Right Call/Wrong Lineup (`rightCallWrongLineup`), Worst Pickup, Overpay of the Week.
    Columns: Award, Team, Move (`move`), Cost (`cost`), Wk Pts (`weekPoints` and `status`,
@@ -54,6 +68,11 @@ the data, leave it out.
   lineup decisions would have won the game. `loser.perfectLineupMargin` is by how much.
   Ignore `perfectLineupBeatsOpponent` on the winner.
 - `margin`: final margin of victory.
+- `winner` / `loser` season context: `allPlayWeek` (this week's score against all other teams, e.g.
+  "9-2"), `allPlayRecord` (season all-play, e.g. "109-23"), `expectedRecord` (the W-L the all-play rate
+  predicts), `luck` (actual wins minus expected wins), `powerRank` and `powerChange`.
+- `loser.loserWouldHaveBeaten`: how many of the other teams the loser outscored this week ("lost despite
+  outscoring 7 teams").
 
 ## Voice for the matchup paragraphs
 
@@ -86,6 +105,30 @@ the data, leave it out.
   e.g. `15-17`) the playoff window; count weeks remaining from them. When
   `playoffPicture.byes` is above 0, the top seeds get a first-round bye, which makes the top of the
   table matter more.
+
+## Season fields: all-play, luck, power, projections, record book (when present)
+
+All computed by code from every completed week's scores; claim only what they say.
+
+- `season.allPlay[]` per team: `record`, `allPlayRecord` [W,L,T] and `allPlayRecordText`,
+  `allPlayWinPct`, `actualWinPct`, `expectedWins`, `expectedRecord`, `luck`, and this week's
+  `allPlayWeek` / `allPlayWeekText`. All-play = the record a team would have if it played every other team
+  every week. Use luck for context in a paragraph: "7-5, but 4-8 luck-adjusted (luck +2.55)", "6-6 with
+  the league's 4th-best all-play record". Positive luck = more wins than the scores earned.
+- `season.powerRankings[]`: `rank`, `team`, `score` (0-100), `prevRank`, `change` (positive = moved up),
+  plus the inputs `pointsPerGame`, `allPlayWinPct`, `last3Avg`. Weights are in `season.powerWeights`.
+  Show it through the Power column only; mention a big mover in prose if it earns it.
+- `projections`: `favoritesRecordWeek`, `favoritesRecordSeason` (over `seasonWeeksWithProjections`),
+  `biggestUpset` (this week; null if every favorite won) and `biggestUpsetSeason` (`team` overcame a
+  `projectedGap` against `opponent`), `leagueAvgProjected`, `leagueAvgActual`, `best` / `worst` and
+  `teams[]` (`actual`, `projected`, `diff`).
+- `recordBook`: `highestScore`, `lowestScore`, `biggestMargin`, `closestGame` (`tied: true` if it was a
+  tie), `highestLosingScore`, `lowestWinningScore`, `longestWinStreak`, `longestLosingStreak` (with
+  `startWeek` and `active`). Each has `team`, `opponent`, `week`, `value`, `setThisWeek` and `tiedWith`
+  (earlier games with the same value). `recordBook.scoreRanks[]` places each team's score this week in
+  season history (`seasonRank`, `of`, `text`).
+- `season.missingWeeks`: weeks with no data. If it is not empty, the season columns, power and record
+  book are null: leave them out rather than guessing.
 
 ## Extra color fields (use when present)
 

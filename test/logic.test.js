@@ -349,7 +349,7 @@ test("standings page JSON becomes streaks/moves and division records", () => {
   const page = ll("standings-page.json");
   const { standingsExtras, divisionRecords } = fromStandingsPage(page);
   assert.equal(Object.keys(standingsExtras).length, 6);
-  assert.deepEqual(divisionRecords["1"], [4, 1, 0]);
+  assert.deepEqual(divisionRecords["1"], [4, 2, 0]);
   assert.match(standingsExtras["1"].streak, /^[WL]-\d+$/);
 });
 

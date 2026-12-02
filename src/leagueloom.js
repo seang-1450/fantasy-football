@@ -30,13 +30,15 @@ function toRosterSlots(rules = {}) {
  * @param {object} input.standings    fantasy_get_standings (json)
  * @param {object} input.matchups     fantasy_get_matchups for the report week, include_players=true (json)
  * @param {object} [input.future]     { [week]: fantasy_get_matchups json } for later regular-season weeks
+ * @param {object} [input.past]       { [week]: fantasy_get_matchups json } for earlier weeks (no players needed), for
+ *                                    the season features (all-play, power rankings, record book, projections)
  * @param {object} input.transactions fantasy_get_transactions (json)
  * @param {object} [input.playerPoints] { [playerId]: points } for the report week
  * @param {object} [input.divisionRecords] { [teamNumber]: [wins, losses, ties] } within-division records (from Yahoo's standings page)
  * @param {object} [input.standingsExtras] { [teamNumber]: { streak: "W-9", moves: 17 } } from Yahoo's standings page
  * @param {object} [input.config]     entry from config/leagues.json (lastRegularWeek, week1Start)
  */
-export function adaptLeagueLoom({ leagueInfo, standings, matchups, future = {}, transactions, playerPoints = null, divisionRecords = null, standingsExtras = null, config = {} }) {
+export function adaptLeagueLoom({ leagueInfo, standings, matchups, future = {}, past = {}, transactions, playerPoints = null, divisionRecords = null, standingsExtras = null, config = {} }) {
   const warnings = [];
   const info = leagueInfo.league;
   const week = matchups.week ?? matchups.matchups?.[0]?.week;
@@ -95,12 +97,40 @@ export function adaptLeagueLoom({ leagueInfo, standings, matchups, future = {}, 
     if (unknown.length) warnings.push(`Points supplied for names/ids that match no player in this week's matchups (typo?): ${unknown.slice(0, 12).join(", ")}.`);
   }
 
+  // Season games: every final week from the past files plus this week, team scores and projections only.
+  const gamesOf = (json) => (json.matchups ?? []).filter((m) => m.final).map((m) => ({
+    week: m.week ?? json.week,
+    home: { key: m.home.teamId, name: m.home.teamName, points: m.home.points, projected: m.home.projectedPoints ?? null },
+    away: { key: m.away.teamId, name: m.away.teamName, points: m.away.points, projected: m.away.projectedPoints ?? null },
+  }));
+  const seasonGames = {};
+  const notFinal = [];
+  for (const [w, json] of Object.entries(past)) {
+    if (Number(w) >= week) continue;
+    const g = gamesOf(json);
+    if (g.length && g.length === json.matchups.length) seasonGames[w] = g;
+    else notFinal.push(Number(w));
+  }
+  if (notFinal.length) warnings.push(`matchups file for week ${notFinal.join(", ")} has games that are not final; re-pull it.`);
+  seasonGames[week] = gamesOf(matchups);
+
   const schedule = {};
   for (const [w, json] of Object.entries(future)) {
     schedule[w] = json.matchups.map((m) => [m.home.teamId, m.away.teamId]);
   }
 
-  const tx = transactions.transactions.map((t) => {
+  // fantasy_get_transactions with a large limit drops `items` on older entries ("omittedFrom: transactions[].items"),
+  // and for Yahoo it ignores `week` (it always returns the newest moves). Skip item-less entries and say so, and warn
+  // when the list does not reach back to the start of the report week (some of the week's moves may be missing).
+  const allTx = transactions.transactions ?? [];
+  const noItems = allTx.filter((t) => !Array.isArray(t.items));
+  const weekStartMs = Date.parse(`${weekStart}T00:00:00Z`);
+  const weekEndMs = Date.parse(`${weekEnd}T00:00:00Z`) + DAY;
+  const noItemsInWeek = noItems.filter((t) => t.timestamp >= weekStartMs && t.timestamp < weekEndMs);
+  if (noItemsInWeek.length) warnings.push(`${noItemsInWeek.length} week-${week} transaction(s) came back without items (the connector trims them on large requests), so their players and costs are missing: re-pull fantasy_get_transactions with limit 30.`);
+  const oldest = Math.min(...allTx.map((t) => t.timestamp));
+  if (allTx.length && oldest >= weekStartMs) warnings.push(`The transactions file starts at ${new Date(oldest).toISOString().slice(0, 10)}, after week ${week} began (${weekStart}), so earlier moves that week may be missing: pull more (raise the limit, up to 100, and check no week-${week} entry lacks items).`);
+  const tx = allTx.filter((t) => Array.isArray(t.items)).map((t) => {
     const isWaiver = t.type === "WAIVER";
     const adds = t.items.filter((i) => i.action === "ADD" || i.action === "WAIVER");
     const drops = t.items.filter((i) => i.action === "DROP");
@@ -143,6 +173,7 @@ export function adaptLeagueLoom({ leagueInfo, standings, matchups, future = {}, 
     matchups: sbMatchups,
     rosters,
     schedule,
+    season: { games: seasonGames },
     standings: standings.standings
       .map((s) => ({
         key: s.teamId, name: s.teamName, rank: s.rank, wins: s.wins, losses: s.losses, ties: s.ties,

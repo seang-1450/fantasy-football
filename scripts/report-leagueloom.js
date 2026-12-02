@@ -2,6 +2,8 @@
 //   node scripts/report-leagueloom.js <dir> --league 470.l.244399 [--points player-points.json]
 // <dir> must contain: league-info.json, standings.json, transactions.json,
 //   matchups-<week>.json (report week; include_players=true gives lineups) and matchups-<w>.json for later weeks.
+//   Earlier weeks' matchups-<w>.json (1..week-1, players not needed) feed all-play, luck, power rankings, the
+//   projection card and the record book; any missing week is named in a warning and those features are skipped.
 // History (stories and past-week callbacks): --history <previous history file> reads last run's file; the updated file is
 // written to out/<league>-history.json (or --history-out). Keep it and pass it next time. --week N reports on (or, with
 // --history-only, just records) week N instead of the latest finished week, which is how past weeks are backfilled.
@@ -51,12 +53,15 @@ const pageWarnings = page
   : [];
 
 const future = Object.fromEntries(weeks.filter((w) => w > reportWeek).map((w) => [w, read(`matchups-${w}.json`)]));
+// Earlier weeks (matchups-<w>.json, with or without players) feed the season features; missing ones are warned about.
+const past = Object.fromEntries(weeks.filter((w) => w < reportWeek).map((w) => [w, read(`matchups-${w}.json`)]));
 const pointsFile = flag("points");
 const raw = adaptLeagueLoom({
   leagueInfo: read("league-info.json"),
   standings: read("standings.json"),
   matchups: read(`matchups-${reportWeek}.json`),
   future,
+  past,
   transactions: read("transactions.json"),
   divisionRecords: has("division-records.json") ? read("division-records.json") : (fromPage.divisionRecords ?? null),
   standingsExtras: has("standings-extras.json") ? read("standings-extras.json") : (fromPage.standingsExtras ?? null),

@@ -1,5 +1,5 @@
 {
-  "_comment": "Per-league overrides, keyed by Yahoo league key (game key 470 = 2026 NFL). Facts come from the LeagueLoom connector and your screenshots.",
+  "_comment": "Per-league overrides, keyed by Yahoo league key (game key 470 = 2026 NFL). Facts come from the LeagueLoom connector and your screenshots. powerWeights: power-ranking composite weights (each input min-max normalized across the league; weights need not sum to 1).",
   "470.l.244399": {
     "name": "Drawing Dead",
     "rules": {
@@ -39,7 +39,12 @@
       "5": "Quads",
       "3": "Quads"
     },
-    "slug": "drawing-dead"
+    "slug": "drawing-dead",
+    "powerWeights": {
+      "pointsPerGame": 0.4,
+      "allPlayWinPct": 0.3,
+      "last3Avg": 0.3
+    }
   },
   "470.l.234519": {
     "name": "Buzzards Bay Fantasy Football",
@@ -87,6 +92,11 @@
     },
     "lastRegularWeek": 14,
     "playoffWeeks": "15-17",
-    "slug": "buzzards-bay"
+    "slug": "buzzards-bay",
+    "powerWeights": {
+      "pointsPerGame": 0.4,
+      "allPlayWinPct": 0.3,
+      "last3Avg": 0.3
+    }
   }
 }

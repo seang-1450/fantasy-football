@@ -1,6 +1,6 @@
 # Fantasy football weekly report
 
-Builds the weekly "Commissioner's Report" (2-page PDF) for two Yahoo leagues:
+Builds the weekly "Commissioner's Report" (PDF, about 2 pages; a 3rd is fine) for two Yahoo leagues:
 Drawing Dead (`470.l.244399`) and Buzzards Bay Fantasy Football (`470.l.234519`).
 Node 20.6+, no runtime dependencies for this flow. `npm test` must pass.
 
@@ -22,8 +22,10 @@ Report week W = last finished week. For each league, with `<slug>` = `drawing-de
    returned into `captures/<slug>/` (a result too big to display, like `fantasy_get_transactions` with limit 100, is
    saved by the harness to a file whose path it prints: copy that file instead of retyping it) (git-ignored, so it is gone when a session ends):
    `fantasy_get_league_info` -> `league-info.json`; `fantasy_get_standings` -> `standings.json`;
-   `fantasy_get_transactions` (limit 100) -> `transactions.json`;
+   `fantasy_get_transactions` (`week: W`, limit 30; limit 100 drops `items` on older entries, and for Yahoo the
+   connector ignores `week` and returns the newest moves) -> `transactions.json`;
    `fantasy_get_matchups` week W with `include_players: true` -> `matchups-W.json`;
+   `fantasy_get_matchups` for every week 1 .. W-1 (no players) -> `matchups-<w>.json` (season sections);
    `fantasy_get_matchups` for weeks W+1 .. last regular week (see config) -> `matchups-<w>.json`.
 2. Ask the user for the Chrome/screenshot data and save it in the same folder:
    `player-points.json` ({playerId or name: {points, projected, stats}}), `bench-totals.json`
@@ -44,13 +46,16 @@ Report week W = last finished week. For each league, with `<slug>` = `drawing-de
 - League rules, divisions, playoff settings live in `config/leagues.json`. Use numeric league keys
   (game key 470 = 2026 NFL), not the `nfl` shorthand.
 - Waiver awards, perfect-lineup scores and odds rules are in `src/analysis.js`, `src/lineup.js`,
-  `src/playoffs.js`. The perfect lineup is the true maximum (checked against exhaustive search);
+  `src/playoffs.js`. All-play/luck, power rankings (weights: `powerWeights` in the config), the projection card
+  and the season record book are in `src/season.js`; they need every week 1..W and switch off with a warning
+  naming any missing week. The perfect lineup is the true maximum (checked against exhaustive search);
   the reference PDF's few lower numbers were approximations.
 - Buzzards Bay tiebreakers start with head-to-head, which the odds simulation does not model.
 - Known gap: players with Yahoo "IR" status on the bench can't start in leagues with no IR slots;
   that is not yet excluded from the perfect lineup.
 - Player-points files: an entry with `points: null` is a no-reading zero (bye, inactive), proven by the totals;
-  defenses may be keyed by nickname or city (`src/points.js`). Each league has a `slug` in `config/leagues.json` used
+  defenses may be keyed by nickname, city or full name for all 32 teams (`src/points.js`, used by both the
+  adapter and `verify-points.js`). Each league has a `slug` in `config/leagues.json` used
   for output file names.
 - Never put credentials in the repo. `.env`, `captures/` and `out/` are git-ignored.
 - Yahoo API access was applied for; once approved, `scripts/report.js` (Pipedream Connect) can

@@ -21,7 +21,8 @@ number at the end of a team id (`470.l.244399.t.11` -> `11`).
  "pointsFor":1620.46,"pointsAgainst":1103.7}]}
 ```
 
-`matchups-<week>.json` for the report week (with lineups) and later weeks (without `players`)
+`matchups-<week>.json` for the report week (with lineups), every earlier week 1 .. W-1 and later weeks
+(those without `players`)
 ```json
 {"week":12,"matchups":[{"week":12,
  "home":{"teamId":"...t.11","teamName":"Hammer Time","points":128.64,"projectedPoints":119.54,
@@ -30,7 +31,8 @@ number at the end of a team id (`470.l.244399.t.11` -> `11`).
  "away":{"teamId":"...t.12","teamName":"Let James Cook","points":112.82,"projectedPoints":104.82,"players":[]},
  "final":true,"winner":"HOME"}]}
 ```
-Future weeks: `"final":false`, points 0, no `players`.
+Earlier weeks: same shape, `"final":true`, real `points`, no `players` needed (they feed the season
+sections; `projectedPoints` is used where present). Future weeks: `"final":false`, points 0, no `players`.
 
 `transactions.json`
 ```json
@@ -42,7 +44,7 @@ Future weeks: `"final":false`, points 0, no `players`.
            "fromTeamId":"...t.11","fromTeamName":"Hammer Time"}]}]}
 ```
 `type` is `ADD` (free agent, no bid), `WAIVER` (FAAB claim; `bid` may be 0) or `TRADE`.
-`timestamp` is milliseconds.
+`timestamp` is milliseconds. Entries whose `items` were trimmed by the connector are skipped with a warning.
 
 ## From the Yahoo pages (user supplies)
 
@@ -55,7 +57,9 @@ player id, or the exact name for defenses.
 ```
 A bare number also works (`"40901": 23.7`). An entry with `points: null` is a player with no reading
 (bye week, inactive) and counts as 0; the verification totals confirm it. Defense keys may be the nickname
-(`"Bears"`) or the city Yahoo sometimes shows (`"Chicago"`). Use ids as in `470.p.<id>`, or the plain number.
+(`"Bears"`), the city Yahoo sometimes shows (`"Chicago"`), or the full name (`"Chicago Bears"`), whichever
+form the connector uses: all 32 teams are mapped (`src/points.js`). For New York and Los Angeles a city key
+can belong to only one of the two teams, so prefer nicknames there. Use ids as in `470.p.<id>`, or the plain number.
 
 `bench-totals.json` (only if not inside the combined file): `{"Hammer Time":42.40,"Let James Cook":59.02}`
 
@@ -81,3 +85,44 @@ points file for that week.
 ```
 (The older `standings-extras.json` `{"11":{"streak":"W-12","moves":17}}` and
 `division-records.json` `{"11":[4,0,0]}` still work and take priority if present.)
+
+# Output: season fields in `out/<league>-week-N.json`
+
+Computed by `src/season.js` from every final week's team scores (`matchups-1..N.json`). If a week from 1 to
+N-1 is missing, `season.missingWeeks` names it, a warning says so, and the fields marked * are null (the
+`allPlay` entries keep only this week's line).
+
+`season`
+- `weeksCovered`, `missingWeeks`: week numbers.
+- `allPlay[]`* per team, sorted by all-play win %: `team`, `key`, `record` ("7-5" from the games),
+  `allPlayRecord` [W,L,T] (each week against every other team's score) and `allPlayRecordText`,
+  `allPlayWinPct` ((W + T/2) / games, 2 dp), `actualWinPct`, `expectedWins` (all-play win % x games, 2 dp),
+  `expectedRecord` (expected wins rounded, as "W-L"), `luck` (actual wins, ties as half, minus expectedWins,
+  2 dp), and always `allPlayWeek` [W,L,T] / `allPlayWeekText` for this week.
+- `powerRankings[]`*: `rank`, `team`, `key`, `score` (0-100, 1 dp), `prevRank` (same calculation through
+  week N-1), `change` (prevRank - rank; positive = up), and the inputs `pointsPerGame`, `allPlayWinPct`,
+  `last3Avg`. Each input is min-max normalized across the league (all equal = 0.5), then weighted.
+- `powerWeights`: the weights used, from `powerWeights` in `config/leagues.json`
+  (default `{"pointsPerGame":0.4,"allPlayWinPct":0.3,"last3Avg":0.3}`).
+
+`projections` (null if this week has no projections). A favorite is the team with the higher
+`projectedPoints`; equal or missing projections mean no favorite.
+- `favoritesRecordWeek`, `favoritesRecordSeason` ("W-L" or "W-L-T"), `seasonWeeksWithProjections`.
+- `biggestUpset` (this week, null if every favorite won) and `biggestUpsetSeason`: `{week, team (the
+  underdog), opponent, projectedGap, projected, opponentProjected, points, opponentPoints}`.
+- `leagueAvgProjected`, `leagueAvgActual` (this week), `teams[]` `{team, projected, actual, diff}` sorted by
+  `diff`, and `best` / `worst` (first and last of `teams`).
+
+`recordBook`* (weeks 1..N): `highestScore`, `lowestScore`, `biggestMargin` (team = winner),
+`closestGame` (`tied: true` for a tie), `highestLosingScore` (team = loser), `lowestWinningScore`
+(team = winner), `longestWinStreak`, `longestLosingStreak` (value = games, plus `startWeek` and `active`;
+`opponent` is the last game's). Each is `{team, opponent, week, value, setThisWeek, tiedWith[]}`; on a tie the
+latest game holds the record and the earlier ones are in `tiedWith`, so a record tied this week shows
+`setThisWeek: true`. `scoreRanks[]`: each team's score this week among all team scores this season,
+`{team, points, seasonRank (1 = highest), of, tied, text}` ("2nd-highest of 144", "lowest of 144").
+
+Also added elsewhere:
+- each matchup `winner` / `loser`: `allPlayWeek`, `allPlayRecord`, `expectedRecord`, `luck`, `powerRank`,
+  `powerChange`; the loser also has `loserWouldHaveBeaten` (how many other teams its score beat this week).
+- each `playoffPicture.rows[]` entry: `allPlayRecordText`, `luck`, `luckText` ("+2.09", "−1.00"),
+  `powerRank`, `powerChange`, `powerText` ("3 ▲1", "4 ▼1", "1 –").

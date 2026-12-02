@@ -1,0 +1,56 @@
+{
+  "week": 4,
+  "matchups": [
+    {
+      "week": 4,
+      "home": {
+        "teamId": "470.l.100001.t.1",
+        "teamName": "Gridiron Gang",
+        "points": 94.53,
+        "projectedPoints": 100.78
+      },
+      "away": {
+        "teamId": "470.l.100001.t.5",
+        "teamName": "Punt Gods",
+        "points": 98.25,
+        "projectedPoints": 105.45
+      },
+      "final": true,
+      "winner": "AWAY"
+    },
+    {
+      "week": 4,
+      "home": {
+        "teamId": "470.l.100001.t.2",
+        "teamName": "Fourth & Long",
+        "points": 89.53,
+        "projectedPoints": 98.01
+      },
+      "away": {
+        "teamId": "470.l.100001.t.4",
+        "teamName": "Hail Mary Hopefuls",
+        "points": 84.5,
+        "projectedPoints": 70.74
+      },
+      "final": true,
+      "winner": "HOME"
+    },
+    {
+      "week": 4,
+      "home": {
+        "teamId": "470.l.100001.t.3",
+        "teamName": "Blitz Krieg",
+        "points": 103.12,
+        "projectedPoints": 104.81
+      },
+      "away": {
+        "teamId": "470.l.100001.t.6",
+        "teamName": "Touchdown Jesus",
+        "points": 91.86,
+        "projectedPoints": 92.32
+      },
+      "final": true,
+      "winner": "HOME"
+    }
+  ]
+}

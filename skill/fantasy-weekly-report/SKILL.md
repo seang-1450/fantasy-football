@@ -1,6 +1,6 @@
 ---
 name: fantasy-weekly-report
-description: Build the weekly Commissioner's Report (a 2-page PDF with matchup recaps, bench blunders, weekly awards, waiver wire report and playoff odds) for the user's Yahoo fantasy football leagues, Drawing Dead and Buzzards Bay Fantasy Football. Use whenever the user asks for a weekly report, league recap, commissioner's report, playoff odds, waiver wire report or awards for either league, or mentions Drawing Dead, Buzzards Bay or their fantasy football leagues, even if they don't name this skill. It pulls league data from the LeagueLoom connector, checks the numbers against Yahoo's own totals, computes perfect lineups and playoff odds with bundled scripts, then writes the report. Also use it to write the report from an already-built data file (the week-N .json or -prompt.md file from the out folder), or to build the data file only.
+description: Build the weekly Commissioner's Report (a PDF of about 2 pages with matchup recaps, bench blunders, weekly awards, waiver wire report, playoff odds, all-play luck, power rankings and season records) for the user's Yahoo fantasy football leagues, Drawing Dead and Buzzards Bay Fantasy Football. Use whenever the user asks for a weekly report, league recap, commissioner's report, playoff odds, waiver wire report or awards for either league, or mentions Drawing Dead, Buzzards Bay or their fantasy football leagues, even if they don't name this skill. It pulls league data from the LeagueLoom connector, checks the numbers against Yahoo's own totals, computes perfect lineups and playoff odds with bundled scripts, then writes the report. Also use it to write the report from an already-built data file (the week-N .json or -prompt.md file from the out folder), or to build the data file only.
 ---
 
 # Weekly fantasy football Commissioner's Report
@@ -61,13 +61,23 @@ shapes and which fields can be trimmed to keep the files small are in
 |---|---|
 | `fantasy_get_league_info` | `league-info.json` |
 | `fantasy_get_standings` | `standings.json` |
-| `fantasy_get_transactions` (limit 100, the most it allows) | `transactions.json` |
+| `fantasy_get_transactions`, `week: W`, `limit: 30` | `transactions.json` |
 | `fantasy_get_matchups`, week W, `include_players: true` | `matchups-W.json` |
+| `fantasy_get_matchups`, every earlier week 1 .. W-1 (no `include_players`) | `matchups-<w>.json` |
 | `fantasy_get_matchups`, each later regular-season week (up to the league's last regular week in the config) | `matchups-<w>.json` |
 
+The earlier weeks are small (team scores and projections, `final: true`) and feed the season sections:
+all-play records and luck, power rankings, the projection report card and the record book. Pull all of
+them every run; the build skips those sections and names the missing weeks if any are absent.
+
+Transactions: with limit 100 the connector drops `items` on older entries (`omittedFrom:
+transactions[].items`), so use limit 30, which returns full items. For Yahoo the connector ignores `week`
+and returns the newest moves ("not grouped by week"), so 30 covers the report week only when the run is
+soon after the week ends. The build warns if the list starts after the week began or if a week-W entry
+has no items; then pull again with a larger limit and check that week's entries still have items.
+
 Write the JSON exactly as returned, with code (a heredoc into the file), never from memory.
-Transactions are not grouped by week and the connector only returns the newest 100, so older moves are
-lost unless the season history file keeps them (see History). The scripts keep only the week's Tue-Mon
+Older moves are lost unless the season history file keeps them (see History). The scripts keep only the week's Tue-Mon
 window for the report, so there is no need to filter them yourself.
 
 ## 3. Get the Yahoo page data
@@ -113,7 +123,7 @@ total (the `benchTotals` in the points file; pass `--bench file.json` only if th
 different slot than the page shows. "NO POINTS" or an unmatched entry usually means a name or id
 typo, most often a team defense. A player with a **present entry but no points** (`points: null`: a bye week or inactive player) is counted as 0
 and listed as a "no reading"; the totals above prove it right when they say OK, and fail if a null was hiding
-real points. Defenses may be keyed by nickname ("Bears") or city ("Chicago"); both work. Resolve every one with the user before continuing. Showing the
+real points. Defenses may be keyed by nickname ("Bears"), city ("Chicago") or full name, whichever the connector uses; all 32 teams are mapped. Resolve every one with the user before continuing. Showing the
 user a clean verification is what makes the rest of the report trustworthy.
 
 ## 5. Build the data file
@@ -126,7 +136,13 @@ node scripts/report-leagueloom.js data/<folder> --league <leagueKey> \
 This writes `out/<league>-week-N.json` (the only source of facts for the report), a `-prompt.md` next to
 it, and the updated season history `out/<league>-history.json`. Give the user that history file with the
 report and tell them to keep it and upload it next time (see History). Read the printed warnings and tell the user about them before writing
-the PDF. If a league is missing from `config/leagues.json`, ask the user for its divisions,
+the PDF. Warnings to expect from the season and transaction checks, and what to do:
+- `Season matchups missing for weeks ...`: pull `fantasy_get_matchups` for those weeks and rebuild; until
+  then All-Play, Luck, Power and the record book are null.
+- `matchups file for week N has games that are not final`: re-pull that week.
+- `Season matchups and standings disagree on ...`: a week file is stale or wrong; re-pull it.
+- `... transaction(s) came back without items` or `The transactions file starts at ...`: re-pull
+  transactions as described in step 2. If a league is missing from `config/leagues.json`, ask the user for its divisions,
 number of playoff teams, wild-card rule and last regular-season week, and add them to the config
 copy (see the existing entries for the shape).
 
@@ -161,9 +177,11 @@ trade shows up.
 
 Follow `references/report-spec.md` for the layout, section list, field meanings and voice. The
 essentials: page 1 has a title, a short italic subhead and one headline-plus-paragraph per
-matchup; page 2 has the playoff picture table, weekly awards table and waiver wire table. Every
+matchup; page 2 has the playoff picture table (with All-Play, Luck and Power columns), weekly awards
+table, a short "Around the League" list from the record book and projection card, and the waiver wire
+table. Aim for 2 pages; a 3rd is fine if needed. Keep body text at 11pt or more and cut words before shrinking type. Every
 number comes from the data file, and null awards are skipped, not filled in. Produce a real
-2-page PDF with whatever PDF tooling the environment has (reportlab, or HTML to PDF), check
+PDF with whatever PDF tooling the environment has (reportlab, or HTML to PDF), check
 both pages by looking at them, and give the user the file.
 
 Finish with a short note: the warnings, anything you left out and why, and (if the user is
@@ -180,3 +198,10 @@ a little higher than numbers done by hand.
 - The connector returns only the newest 100 transactions, so a move more than about five weeks old can't be
   recovered; it is only in the history if an earlier run saw it.
 - Stories need at least two weeks in the history, and weeks without per-player points are skipped.
+- All-play, luck, power rankings and the record book need every week from 1 to W; one missing week turns
+  them off (the warning names it). The projection card uses whichever weeks have projections.
+- Luck counts a tie as half a win, and power-ranking weights (`powerWeights` in `config/leagues.json`) are
+  a judgment call: 40% points per game, 30% all-play win %, 30% last-three-week average by default.
+- The record book covers this season only (weeks 1 to W of the regular season), not league history.
+- The connector ignores `week` for Yahoo transactions (it always returns the newest moves), so a run long
+  after the week, or a week with more than 30 moves, needs a larger limit; the build warns when that happens.

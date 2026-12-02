@@ -4,6 +4,7 @@ import { analyzeTeam, waiverReport, weeklyAwards } from "./analysis.js";
 import { fmtPct, simulatePlayoffOdds } from "./playoffs.js";
 import { weeksIn } from "./history.js";
 import { findStories, playerLines } from "./stories.js";
+import { buildSeason } from "./season.js";
 
 const round2 = (n) => Math.round(n * 100) / 100;
 
@@ -131,6 +132,33 @@ export function buildReport(raw, config = {}, history = null) {
       })),
     };
   }
+  // Season features: all-play, luck, power rankings, projection card, record book. The LeagueLoom adapter supplies every
+  // final week's scores; other sources fall back to this week only (and the missing weeks are warned about).
+  const games = raw.season?.games ?? {
+    [week]: matchups.filter((m) => m.teams.length === 2 && m.status === "postevent").map((m) => {
+      const [h, a] = m.teams.map((t) => ({ key: t.key, name: t.name, points: t.points, projected: t.projected || null }));
+      return { week, home: h, away: a };
+    }),
+  };
+  const seasonOut = buildSeason(games, week, { powerWeights: cfg.powerWeights, standings });
+  // The Yahoo API path (scripts/report.js) has no past-week files yet, so only the LeagueLoom flow warns about them.
+  if (raw.season) warnings.push(...seasonOut.warnings);
+  const allPlayOf = new Map(seasonOut.season.allPlay.map((a) => [a.key, a]));
+  const powerOf = new Map((seasonOut.season.powerRankings ?? []).map((p) => [p.key, p]));
+  if (playoffPicture) {
+    for (const r of playoffPicture.rows) {
+      const ap = allPlayOf.get(r.key), pw = powerOf.get(r.key);
+      Object.assign(r, {
+        allPlayRecordText: ap?.allPlayRecordText ?? null,
+        luck: ap?.luck ?? null,
+        luckText: ap?.luck == null ? null : `${ap.luck > 0 ? "+" : ap.luck < 0 ? "−" : "±"}${Math.abs(ap.luck).toFixed(2)}`,
+        powerRank: pw?.rank ?? null,
+        powerChange: pw?.change ?? null,
+        powerText: pw ? `${pw.rank}${pw.change > 0 ? ` ▲${pw.change}` : pw.change < 0 ? ` ▼${-pw.change}` : pw.change === 0 ? " –" : ""}` : null,
+      });
+    }
+  }
+
   const seedOf = new Map((playoffPicture?.rows ?? []).map((r) => [r.key, r]));
   const standingOf = new Map(standings.map((s) => [s.key, s]));
 
@@ -146,6 +174,12 @@ export function buildReport(raw, config = {}, history = null) {
       streak: s?.streak ?? null, // e.g. "L-5", as of when the standings were captured
       moves: s?.moves ?? null, // season total adds/drops/trades
       seed: seedOf.get(r.key)?.seed ?? null,
+      allPlayWeek: allPlayOf.get(r.key)?.allPlayWeekText ?? null, // this week's score vs every other team, e.g. "9-2"
+      allPlayRecord: allPlayOf.get(r.key)?.allPlayRecordText ?? null, // season to date
+      expectedRecord: allPlayOf.get(r.key)?.expectedRecord ?? null,
+      luck: allPlayOf.get(r.key)?.luck ?? null,
+      powerRank: powerOf.get(r.key)?.rank ?? null,
+      powerChange: powerOf.get(r.key)?.change ?? null,
       makePlayoffs: seedOf.get(r.key)?.makePlayoffsText ?? null,
       startersPoints: a.startersPoints,
       benchPoints: a.benchPoints,
@@ -173,7 +207,9 @@ export function buildReport(raw, config = {}, history = null) {
         // true when the loser's perfect lineup would have beaten the winner's actual score
         loserPerfectLineupFlipsResult: winner && loser.analysis.pointsAvailable ? loser.analysis.perfectScore > winner.points : null,
         winner: slim(a, b),
-        loser: slim(b, a),
+        loser: winner
+          ? { ...slim(b, a), loserWouldHaveBeaten: results.filter((o) => o.key !== b.key && o.key !== a.key && o.points < b.points).length }
+          : slim(b, a),
       };
     });
 
@@ -219,6 +255,9 @@ export function buildReport(raw, config = {}, history = null) {
       playoffWeeks: cfg.playoffWeeks ?? null, // e.g. "15-17"
     },
     seasonFacts,
+    season: seasonOut.season,
+    projections: seasonOut.projections,
+    recordBook: seasonOut.recordBook,
     history: { weeksAvailable },
     stories,
     playerHistory,

@@ -48,7 +48,7 @@ npm run report -- 470.l.234519          # live (needs Yahoo API access; see setu
 npm run preview                          # offline demo from fixtures
 ```
 
-Open `out/<league>-week-N-prompt.md`, paste it into Claude, and ask for the 2-page PDF.
+Open `out/<league>-week-N-prompt.md`, paste it into Claude, and ask for the PDF (about 2 pages).
 Check the `warnings` list in the data first.
 
 ## One-time setup (on your computer)

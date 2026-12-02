@@ -43,6 +43,20 @@ console.log("\nWaiver adds, to spot-check costs against what you know (costs are
 for (const a of data.waivers.allAdds ?? []) {
   console.log(`  ${a.team} | ${a.move} | ${a.cost}${a.weekPoints != null ? ` | ${a.weekPoints} pts (${a.status})` : ""}`);
 }
+// Season features (files built before they existed have none of these keys).
+const season = data.season;
+if (season === undefined) {
+  console.log("\nSeason features: not in this file (built by an older version): skip All-Play/Luck/Power columns and Around the League.");
+} else {
+  const missingWeeks = season.missingWeeks ?? [];
+  console.log(`\nSeason: weeks ${(season.weeksCovered ?? []).join(", ") || "none"}${missingWeeks.length ? `; MISSING ${missingWeeks.join(", ")} (all-play season, luck, power and record book are null)` : ""}`);
+  if (season.powerRankings) console.log(`  Power top 3: ${season.powerRankings.slice(0, 3).map((p) => `${p.rank}. ${p.team} (${p.score})`).join(", ")}`);
+  const p = data.projections;
+  console.log(`  Projections: ${p ? `favorites ${p.favoritesRecordWeek} this week, ${p.favoritesRecordSeason} season` : "none"}`);
+  const rb = data.recordBook;
+  const set = rb ? Object.entries(rb).filter(([, v]) => v?.setThisWeek).map(([k, v]) => `${k} (${v.team}, ${v.value})`) : [];
+  console.log(`  Records set or tied this week: ${set.join(", ") || "none"}`);
+}
 const stories = data.stories ?? [];
 console.log(`\nHistory: weeks ${(data.history?.weeksAvailable ?? []).join(", ") || "none"}; ${stories.length} stor${stories.length === 1 ? "y" : "ies"}`);
 for (const st of stories.slice(0, 6)) console.log(`  [${st.type}] ${st.summary}`);
