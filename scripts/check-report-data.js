@@ -1,0 +1,47 @@
+// Validate and summarize a built report data file, for the "writing only" mode.
+//   node scripts/check-report-data.js <out/league-week-N.json | out/league-week-N-prompt.md>
+// Accepts the data JSON, or the prompt file that embeds it. Exits 1 if the data is unusable.
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
+const file = process.argv[2];
+if (!file) {
+  console.error("Usage: check-report-data.js <report data .json or -prompt.md>");
+  process.exit(1);
+}
+const text = readFileSync(path.resolve(file), "utf8");
+let data;
+try {
+  if (file.endsWith(".md")) {
+    const m = /```json\n([\s\S]*?)\n```\s*$/.exec(text.trimEnd() + "\n");
+    if (!m) throw new Error("no fenced JSON block found at the end of the prompt file");
+    data = JSON.parse(m[1]);
+  } else {
+    data = JSON.parse(text);
+  }
+} catch (e) {
+  console.error(`Could not read report data: ${e.message}`);
+  process.exit(1);
+}
+
+const required = ["league", "week", "matchups", "awards", "waivers", "warnings"];
+const missing = required.filter((k) => data[k] === undefined);
+if (missing.length) {
+  console.error(`Not a report data file; missing: ${missing.join(", ")}`);
+  process.exit(1);
+}
+
+const nulls = Object.entries(data.waivers?.awards ?? {}).filter(([, v]) => !v).map(([k]) => k);
+const hasPlayerData = data.awards?.playerOfTheWeek != null;
+console.log(`${data.league.name}, Week ${data.week}  (stat corrections through ${data.statCorrectionsThrough ?? "?"})`);
+console.log(`Matchups (${data.matchups.length}):`);
+for (const m of data.matchups) console.log(`  ${m.headline}`);
+console.log(`Player-level data: ${hasPlayerData ? "yes" : "NO (bench stories, perfect lineups, Player/Dud of the Week and waiver points are null)"}`);
+console.log(`Playoff picture: ${data.playoffPicture ? `${data.playoffPicture.rows.length} teams` : "none"}`);
+if (nulls.length) console.log(`Waiver awards to skip (null): ${nulls.join(", ")}`);
+console.log("\nWaiver adds, to spot-check costs against what you know (costs are not covered by the score checks):");
+for (const a of data.waivers.allAdds ?? []) {
+  console.log(`  ${a.team} | ${a.move} | ${a.cost}${a.weekPoints != null ? ` | ${a.weekPoints} pts (${a.status})` : ""}`);
+}
+console.log(`\nWarnings (${data.warnings.length}):`);
+for (const w of data.warnings) console.log(`  - ${w}`);

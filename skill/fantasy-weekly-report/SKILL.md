@@ -1,6 +1,6 @@
 ---
 name: fantasy-weekly-report
-description: Build the weekly Commissioner's Report (a 2-page PDF with matchup recaps, bench blunders, weekly awards, waiver wire report and playoff odds) for the user's Yahoo fantasy football leagues, Drawing Dead and Buzzards Bay Fantasy Football. Use whenever the user asks for a weekly report, league recap, commissioner's report, playoff odds, waiver wire report or awards for either league, or mentions Drawing Dead, Buzzards Bay or their fantasy football leagues, even if they don't name this skill. It pulls league data from the LeagueLoom connector, checks the numbers against Yahoo's own totals, computes perfect lineups and playoff odds with bundled scripts, then writes the report.
+description: Build the weekly Commissioner's Report (a 2-page PDF with matchup recaps, bench blunders, weekly awards, waiver wire report and playoff odds) for the user's Yahoo fantasy football leagues, Drawing Dead and Buzzards Bay Fantasy Football. Use whenever the user asks for a weekly report, league recap, commissioner's report, playoff odds, waiver wire report or awards for either league, or mentions Drawing Dead, Buzzards Bay or their fantasy football leagues, even if they don't name this skill. It pulls league data from the LeagueLoom connector, checks the numbers against Yahoo's own totals, computes perfect lineups and playoff odds with bundled scripts, then writes the report. Also use it to write the report from an already-built data file (the week-N .json or -prompt.md file from the out folder), or to build the data file only.
 ---
 
 # Weekly fantasy football Commissioner's Report
@@ -10,6 +10,20 @@ commentary. The numbers are computed by bundled scripts and verified against Yah
 because a model reasoning through a 20,000-run playoff simulation or the best possible lineup
 will get it wrong. You write the commentary and the PDF only from that verified data file. Never
 invent or "fix" a number.
+
+## Modes
+
+- **Full run (default):** steps 0 to 6 below.
+- **Data only:** the user wants the numbers built but the writing done elsewhere (for example in a chat on a
+  larger model). Do steps 0 to 5, then stop. Give the user `out/<league>-week-N.json` (and the `-prompt.md`
+  beside it) for each league, tell them the warnings, and say to upload either file to a new chat with this
+  skill and ask for the report.
+- **Writing only:** the user uploads `out/<league>-week-N.json` or `-prompt.md`, or says the data is already
+  built. Skip steps 1 to 5: no connector, no Yahoo pages, nothing to recompute. Copy `app/` as in step 0 and run
+  `node scripts/check-report-data.js <file>` (without Node, read the JSON directly). It lists the matchups,
+  whether player-level data is present, the null awards to skip, the waiver adds with their costs, and the
+  warnings. Tell the user the warnings, check the file's week is the one they asked for, and compare the waiver
+  costs with what they know (costs are the one part the score checks don't cover). Then go to step 6.
 
 The code lives in `app/` next to this file. The skill folder may be read-only, so work in a copy.
 

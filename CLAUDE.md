@@ -50,6 +50,9 @@ Report week W = last finished week. For each league, with `<slug>` = `drawing-de
   the Connect scripts are long-term.
 
 ## claude.ai skills
+The weekly-report skill has three modes (full run, data only, writing only) so the data can be built on a cheaper
+model and the commentary written on a larger one: `out/<league>-week-N.json` / `-prompt.md` is the handoff file,
+checked by `scripts/check-report-data.js`.
 `skill/yahoo-fantasy-standings-json/SKILL.md` is the user's Chrome skill for the standings page. It is verified against the live
 page and reads the league home page `#standingstable`; sync it from the user's account if they change it.
 

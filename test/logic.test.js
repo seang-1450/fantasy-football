@@ -405,3 +405,25 @@ test("conditional odds: winning the next game helps; clinched and eliminated tea
   assert.equal(by.a.status, "clinched"); // 10-0 with no real threat is in under every simulated outcome
   assert.equal(by.d.status, "eliminated");
 });
+
+test("check-report-data accepts the data JSON and the prompt file, and rejects other files", async () => {
+  const { execFileSync, spawnSync } = await import("node:child_process");
+  const { mkdtempSync, writeFileSync, cpSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const path = await import("node:path");
+  const cwd = new URL("..", import.meta.url).pathname;
+  const dir = mkdtempSync(path.join(tmpdir(), "ffl-"));
+  cpSync(new URL("../fixtures/leagueloom-a/", import.meta.url), dir, { recursive: true });
+  execFileSync("node", ["scripts/report-leagueloom.js", dir, "--league", "470.l.100001", "--points", path.join(dir, "player-points.json")], { cwd });
+  for (const f of ["sunday-funday-league-week-12.json", "sunday-funday-league-week-12-prompt.md"]) {
+    const out = execFileSync("node", ["scripts/check-report-data.js", path.join(cwd, "out", f)], { cwd }).toString();
+    assert.match(out, /Sunday Funday League, Week 12/);
+    assert.match(out, /Player-level data: yes/);
+    assert.match(out, /Waiver adds/);
+  }
+  const bad = path.join(dir, "bad.json");
+  writeFileSync(bad, JSON.stringify({ hello: "world" }));
+  const r = spawnSync("node", ["scripts/check-report-data.js", bad], { cwd });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr.toString(), /missing/);
+});

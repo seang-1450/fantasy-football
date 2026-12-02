@@ -18,7 +18,7 @@ cp("prompts/weekly-report.md", "references/report-spec.md"); // single source of
 cp("prompts/chrome-capture.md", "references/chrome-capture.md");
 
 for (const f of ["analysis", "lineup", "playoffs", "report", "leagueloom", "standings-page"]) cp(`src/${f}.js`, `app/src/${f}.js`);
-for (const f of ["report-leagueloom", "verify-points"]) cp(`scripts/${f}.js`, `app/scripts/${f}.js`);
+for (const f of ["report-leagueloom", "verify-points", "check-report-data"]) cp(`scripts/${f}.js`, `app/scripts/${f}.js`);
 cp("config/leagues.json", "app/config/leagues.json");
 cp("prompts/weekly-report.md", "app/prompts/weekly-report.md");
 cp("fixtures/leagueloom-a", "app/examples/leagueloom-a");
