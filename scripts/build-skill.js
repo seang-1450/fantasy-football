@@ -43,18 +43,22 @@ for (const file of jsFiles(path.join(out, "app"))) {
   }
 }
 
-// A second, standalone skill (no bundled code): the standings page reader.
-const second = "yahoo-fantasy-standings-json";
-mkdirSync(path.join(root, "dist", second), { recursive: true });
-cpSync(path.join(root, "skill", second, "SKILL.md"), path.join(root, "dist", second, "SKILL.md"));
+const zipDir = (src, dst, folderName) =>
+  execFileSync("python3", ["-c",
+    "import zipfile,os,sys\nsrc,dst,name=sys.argv[1:4]\nz=zipfile.ZipFile(dst,'w',zipfile.ZIP_DEFLATED)\n" +
+    "for d,_,fs in os.walk(src):\n  for f in fs:\n    p=os.path.join(d,f); z.write(p,os.path.join(name,os.path.relpath(p,src)))\nz.close()",
+    src, dst, folderName]);
 
-const zip = path.join(root, "dist", `${name}.skill`);
-execFileSync("python3", ["-c",
-  "import zipfile,os,sys\nsrc,dst,name=sys.argv[1:4]\nz=zipfile.ZipFile(dst,'w',zipfile.ZIP_DEFLATED)\n" +
-  "for d,_,fs in os.walk(src):\n  for f in fs:\n    p=os.path.join(d,f); z.write(p,os.path.join(name,os.path.relpath(p,src)))\nz.close()",
-  out, zip, name]);
-execFileSync("python3", ["-c",
-  "import zipfile,os,sys\nsrc,dst,name=sys.argv[1:4]\nz=zipfile.ZipFile(dst,'w',zipfile.ZIP_DEFLATED)\n" +
-  "for d,_,fs in os.walk(src):\n  for f in fs:\n    p=os.path.join(d,f); z.write(p,os.path.join(name,os.path.relpath(p,src)))\nz.close()",
-  path.join(root, "dist", second), path.join(root, "dist", `${second}.skill`), second]);
-console.log(`Built dist/${name}.skill and dist/${second}.skill`);
+zipDir(out, path.join(root, "dist", `${name}.skill`), name);
+const built = [`${name}.skill`];
+
+// Standalone skills (just a SKILL.md, no bundled code): every other folder under skill/.
+for (const e of readdirSync(path.join(root, "skill"), { withFileTypes: true })) {
+  if (!e.isDirectory() || e.name === name) continue;
+  const dst = path.join(root, "dist", e.name);
+  mkdirSync(dst, { recursive: true });
+  cpSync(path.join(root, "skill", e.name, "SKILL.md"), path.join(dst, "SKILL.md"));
+  zipDir(dst, path.join(root, "dist", `${e.name}.skill`), e.name);
+  built.push(`${e.name}.skill`);
+}
+console.log(`Built ${built.map((b) => `dist/${b}`).join(", ")}`);
