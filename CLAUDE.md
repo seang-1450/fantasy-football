@@ -73,3 +73,13 @@ The user wants these said out loud at the end of any session where they apply, n
 - **Unpushed or unmerged work.** Say which branch the work is on and whether it is merged to `main`; new
   sessions start from `main`.
 
+## To do
+- **Voice samples for the commentary** (user asked to keep this on the list; not started). Add 2-3 of the
+  user's original Drawing Dead Week 12 paragraphs to `prompts/weekly-report.md` as "this is the voice" examples
+  (models imitate examples better than adjectives like "dry"). Choose ones that show different moves: a bench
+  blunder story, a blowout, a close game with a swap. Ask the user which paragraphs they like best and keep the
+  rule that every number still comes from the data file. Then rebuild and re-upload the skill (see reminders).
+- **Prior-week callbacks.** The sharpest lines in the original ("scored 0.50 for him in Week 10") need earlier
+  weeks' lineups and points. The pipeline only has the report week; adding an optional prior-weeks input would
+  unlock them.
+
