@@ -94,6 +94,20 @@ the data, leave it out.
   ("23.70 on a 9.77 projection"). `awards.overachievers` lists the biggest beats of projection
   among starters; `awards.dudsOfTheWeek` the biggest misses.
 
+## History: stories and callbacks (when present)
+
+The data file can carry season history. Everything here is found by code from earlier weeks' lineups and the
+transaction log, so the facts are safe to use; don't add detail beyond what the entry says.
+
+- `stories`: candidate stories, best first. Each has a `type`, a plain-English `summary` and structured `facts`.
+  Types: `boomerang` (a team re-adds a player it cut), `flip` (a lineup call reversed and wrong both times),
+  `droppedThrived` (a player cut recently scored big for someone else), `trade` (who is winning a trade by points
+  since). Use the best one to three where they fit: in the paragraph for the team involved, the subhead, or the
+  waiver note. Skip any that don't earn their place; never pad.
+- `playerHistory`: each named player's last few weeks (`week`, `team`, `points`, `started`). Use it for callbacks
+  such as "who scored 1.00 on Zal's bench in Week 10". Claim only what the lines show.
+- `history.weeksAvailable`: the weeks the history covers. With fewer than two there will be no stories.
+
 ## When data is missing
 
 - A `null` award means skip that table row. If `awards.playerOfTheWeek`, `dudsOfTheWeek` and

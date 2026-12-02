@@ -1,6 +1,6 @@
 // Consistency check for a player-points file before it is used in a report.
 //   node scripts/verify-points.js <dir> --points player-points.json [--bench bench-totals.json]
-// <dir> has matchups-<week>.json (with lineups). Checks, per team: starters' points vs the
+// <dir> has matchups-<week>.json (with lineups). Checks the latest final week, or --week N (for backfilled weeks). Checks, per team: starters' points vs the
 // official score; bench points vs the page's bench total (if given); players with no points;
 // and points entries that match nobody.
 import { readFileSync, readdirSync } from "node:fs";
@@ -17,7 +17,8 @@ const points = wrapped ? rawPoints.players : rawPoints;
 const bench = flag("bench")
   ? JSON.parse(readFileSync(path.resolve(flag("bench")), "utf8"))
   : wrapped ? (rawPoints.benchTotals ?? {}) : {};
-const week = Math.max(...readdirSync(dir).map((f) => f.match(/^matchups-(\d+)\.json$/)?.[1]).filter(Boolean).map(Number).filter((w) => {
+const weekFlag = flag("week") ? Number(flag("week")) : undefined;
+const week = weekFlag ?? Math.max(...readdirSync(dir).map((f) => f.match(/^matchups-(\d+)\.json$/)?.[1]).filter(Boolean).map(Number).filter((w) => {
   return JSON.parse(readFileSync(path.join(dir, `matchups-${w}.json`), "utf8")).matchups.some((m) => m.final);
 }));
 const m = JSON.parse(readFileSync(path.join(dir, `matchups-${week}.json`), "utf8"));

@@ -2,6 +2,8 @@
 // paste-ready prompt. Every number in the final report comes from this file.
 import { analyzeTeam, waiverReport, weeklyAwards } from "./analysis.js";
 import { fmtPct, simulatePlayoffOdds } from "./playoffs.js";
+import { weeksIn } from "./history.js";
+import { findStories, playerLines } from "./stories.js";
 
 const round2 = (n) => Math.round(n * 100) / 100;
 
@@ -32,7 +34,7 @@ function weeksText(ws) {
   return consecutive ? `Weeks ${ws[0]}-${ws.at(-1)}` : `Weeks ${ws.slice(0, -1).join(", ")} and ${ws.at(-1)}`;
 }
 
-export function buildReport(raw, config = {}) {
+export function buildReport(raw, config = {}, history = null) {
   const warnings = [...(raw.warnings ?? []), ...(config.notes ?? [])];
   const cfg = { ...DEFAULTS, ...config, playoff: { ...config.playoff } };
   const { week, meta, settings, matchups, standings, rosters, schedule } = raw;
@@ -192,6 +194,24 @@ export function buildReport(raw, config = {}) {
   const awards = weeklyAwards(results);
   const waivers = waiverReport(transactions, results);
 
+  // Season history: stories (boomerangs, wrong-both-times flips, dropped players who thrived, trades) and recent
+  // lines for the players this report mentions.
+  const weeksAvailable = history ? weeksIn(history) : [];
+  const stories = history ? findStories(history, week) : [];
+  const focus = new Set();
+  for (const m of matchupFacts) {
+    for (const t of [m.winner, m.loser]) {
+      t.topStarters.forEach((p) => focus.add(p.name));
+      t.topBlunders.forEach((b) => { focus.add(b.started.name); focus.add(b.benched.name); });
+    }
+  }
+  for (const p of [awards.playerOfTheWeek, ...awards.dudsOfTheWeek, ...awards.overachievers]) if (p) focus.add(p.name);
+  for (const a of waivers.adds) focus.add(a.added);
+  for (const st of stories) if (st.facts.player) focus.add(st.facts.player);
+  const playerHistory = history ? playerLines(history, week, [...focus]) : {};
+  if (!history) warnings.push("No history file: stories and past-week callbacks are unavailable.");
+  else if (weeksAvailable.length < 2) warnings.push(`History only has Week ${weeksAvailable[0]}: stories and past-week callbacks need earlier weeks (backfill with --week N --history-only).`);
+
   return {
     league: {
       key: meta.key ?? raw.leagueKey, name: cfg.name ?? meta.name, season: meta.season,
@@ -199,6 +219,9 @@ export function buildReport(raw, config = {}) {
       playoffWeeks: cfg.playoffWeeks ?? null, // e.g. "15-17"
     },
     seasonFacts,
+    history: { weeksAvailable },
+    stories,
+    playerHistory,
     week,
     statCorrectionsThrough: statCorrectionsDate(matchups[0]?.weekEnd),
     matchups: matchupFacts,

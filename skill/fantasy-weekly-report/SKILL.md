@@ -16,7 +16,7 @@ invent or "fix" a number.
 - **Full run (default):** steps 0 to 6 below.
 - **Data only:** the user wants the numbers built but the writing done elsewhere (for example in a chat on a
   larger model). Do steps 0 to 5, then stop. Give the user `out/<league>-week-N.json` (and the `-prompt.md`
-  beside it) for each league, tell them the warnings, and say to upload either file to a new chat with this
+  beside it) and the updated `out/<league>-history.json` for each league, tell them the warnings, and say to upload either file to a new chat with this
   skill and ask for the report.
 - **Writing only:** the user uploads `out/<league>-week-N.json` or `-prompt.md`, or says the data is already
   built. Skip steps 1 to 5: no connector, no Yahoo pages, nothing to recompute. Copy `app/` as in step 0 and run
@@ -61,13 +61,14 @@ shapes and which fields can be trimmed to keep the files small are in
 |---|---|
 | `fantasy_get_league_info` | `league-info.json` |
 | `fantasy_get_standings` | `standings.json` |
-| `fantasy_get_transactions` (limit 100) | `transactions.json` |
+| `fantasy_get_transactions` (limit 100, the most it allows) | `transactions.json` |
 | `fantasy_get_matchups`, week W, `include_players: true` | `matchups-W.json` |
 | `fantasy_get_matchups`, each later regular-season week (up to the league's last regular week in the config) | `matchups-<w>.json` |
 
 Write the JSON exactly as returned, with code (a heredoc into the file), never from memory.
-Transactions are not grouped by week; the scripts keep only those inside the week's Tue-Mon
-window, so there is no need to filter them yourself.
+Transactions are not grouped by week and the connector only returns the newest 100, so older moves are
+lost unless the season history file keeps them (see History). The scripts keep only the week's Tue-Mon
+window for the report, so there is no need to filter them yourself.
 
 ## 3. Get the Yahoo page data
 
@@ -112,14 +113,42 @@ user a clean verification is what makes the rest of the report trustworthy.
 
 ```bash
 node scripts/report-leagueloom.js data/<folder> --league <leagueKey> \
-  --points data/<folder>/player-points.json
+  --points data/<folder>/player-points.json --history <last run's history file, if the user has one>
 ```
 
-This writes `out/<league>-week-N.json` (the only source of facts for the report) and a
-`-prompt.md` next to it. Read the printed warnings and tell the user about them before writing
+This writes `out/<league>-week-N.json` (the only source of facts for the report), a `-prompt.md` next to
+it, and the updated season history `out/<league>-history.json`. Give the user that history file with the
+report and tell them to keep it and upload it next time (see History). Read the printed warnings and tell the user about them before writing
 the PDF. If a league is missing from `config/leagues.json`, ask the user for its divisions,
 number of playoff teams, wild-card rule and last regular-season week, and add them to the config
 copy (see the existing entries for the shape).
+
+## History: stories and callbacks
+
+Your best commissioner lines need earlier weeks: a team buying back a player it cut, a lineup call reversed and
+wrong both times, a dropped player who thrived elsewhere, and (in future seasons) who is winning a trade. The
+season history file records each finished week's lineups and points plus every transaction seen, and the
+build step turns it into `stories` and `playerHistory` in the data file. Chats don't remember anything, so
+the file travels with the user: pass last run's file with `--history`, and hand back the updated
+`out/<league>-history.json` each time. Without one, the report still works and says stories are unavailable.
+
+**Backfill.** To make stories work from the first run, ask the user for the last two or three finished weeks
+(the callbacks usually reach back 2 to 4 weeks). For each past week N, per league:
+1. `fantasy_get_matchups` week N with `include_players: true` -> `data/<folder>/matchups-N.json`.
+2. The user runs `yahoo-fantasy-week-player-json` for week N -> `player-points-N.json`.
+3. Verify, then record the week (fix any BAD line first, as in step 4; the first time omit `--history`, and the
+   transactions file is the same one for every week):
+
+```bash
+node scripts/verify-points.js data/<folder> --week N --points data/<folder>/player-points-N.json
+node scripts/report-leagueloom.js data/<folder> --league <leagueKey> --week N \
+  --points data/<folder>/player-points-N.json --history-only --history <file> --history-out <file>
+```
+
+Do the weeks oldest first or in any order; each is stored by week number and a repeat replaces it. Then run
+the normal build in step 5 with `--history <file>`. Trades appear once the league has one; the finder assumes
+the connector lists each traded player with the team they left and joined, which is unverified until a real
+trade shows up.
 
 ## 6. Write the report
 
@@ -141,3 +170,6 @@ a little higher than numbers done by hand.
 - A player with Yahoo "IR" status on the bench can't start in a league without IR slots, but the
   perfect lineup does not exclude them yet. Mention it if one scored.
 - Streaks and move counts are as of when the standings were captured.
+- The connector returns only the newest 100 transactions, so a move more than about five weeks old can't be
+  recovered; it is only in the history if an earlier run saw it.
+- Stories need at least two weeks in the history, and weeks without per-player points are skipped.

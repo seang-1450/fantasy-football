@@ -114,7 +114,7 @@ test("league A: parses real-shaped data and builds a complete report", async () 
   assert.ok(raw.rosters["461.l.100001.t.1"].players.length >= 15);
 
   const r = buildReport(raw);
-  assert.deepEqual(r.warnings, []);
+  assert.deepEqual(r.warnings.filter((w) => !/history/i.test(w)), []);
   assert.equal(r.matchups.length, 3);
   assert.equal(r.statCorrectionsThrough, "Thursday, Dec 3");
   assert.equal(r.playoffPicture.rows.length, 6);
@@ -128,7 +128,7 @@ test("league A: parses real-shaped data and builds a complete report", async () 
 
 test("league B: no divisions, 2 playoff spots, unpublished week 14 is simulated randomly", async () => {
   const r = buildReport(await load("league-b", "461.l.100002"));
-  assert.deepEqual(r.warnings, []);
+  assert.deepEqual(r.warnings.filter((w) => !/history/i.test(w)), []);
   assert.match(r.playoffPicture.methodNote, /random Week 14 pairings/);
   assert.doesNotMatch(r.playoffPicture.methodNote, /Division tiebreak/);
   assert.ok(r.playoffPicture.rows.every((x) => x.tier !== "division"));

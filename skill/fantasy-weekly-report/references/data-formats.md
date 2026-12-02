@@ -57,6 +57,19 @@ A bare number also works (`"40901": 23.7`). Use ids as in `470.p.<id>`, or the p
 
 `bench-totals.json` (only if not inside the combined file): `{"Hammer Time":42.40,"Let James Cook":59.02}`
 
+`history` (one file per league, written by the build and passed back next time): a season ledger.
+```json
+{"version":1,"leagueKey":"470.l.244399",
+ "weeks":{"12":{"teams":{"470.l.244399.t.9":{"name":"...","manager":"Joshua","points":85.26,
+   "lineup":[{"id":"470.p.41293","name":"Jalen Coker","position":"WR","slot":"BN","starter":false,
+              "points":27.2,"projected":9.32}]}}}},
+ "transactions":[{"key":"...tr.265","type":"add/drop","status":"successful","timestamp":1795596861,"week":12,
+   "faab":3,"players":[{"id":"...","name":"Will Shipley","position":"RB","action":"add",
+                        "fromTeamKey":null,"toTeamKey":"...t.4"}]}]}
+```
+Past weeks are backfilled with `--week N --history-only` (see SKILL.md); each needs `matchups-N.json` and a
+points file for that week.
+
 `standings-page.json`: output of the `yahoo-fantasy-standings-json` skill
 ```json
 {"leagueId":"244399","lastUpdate":"Tue Dec 01 03:00am EST",

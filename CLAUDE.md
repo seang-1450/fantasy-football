@@ -33,6 +33,10 @@ Report week W = last finished week. For each league, with `<slug>` = `drawing-de
    (starters must equal each team's official score; bench must equal the page's bench total.)
 4. `node scripts/report-leagueloom.js captures/<slug> --league <leagueKey> --points captures/<slug>/player-points.json`
    Read the printed `warnings` and tell the user about them before writing the PDF.
+   Add `--history <last run's out/<slug>-history.json>` so earlier weeks feed `stories` and `playerHistory`; the
+   run writes the updated history file to `out/<slug>-history.json` (keep it, hand it to the user). Backfill past
+   weeks with `--week N --history-only` (needs `matchups-N.json` and that week's player points); verify them with
+   `verify-points.js --week N`. The connector only returns the newest 100 transactions, so history accumulates.
 5. Follow `prompts/weekly-report.md` using `out/<league>-week-N.json` to write the report.
 
 ## Facts and conventions
@@ -82,7 +86,7 @@ The user wants these said out loud at the end of any session where they apply, n
   (models imitate examples better than adjectives like "dry"). Choose ones that show different moves: a bench
   blunder story, a blowout, a close game with a swap. Ask the user which paragraphs they like best and keep the
   rule that every number still comes from the data file. Then rebuild and re-upload the skill (see reminders).
-- **Prior-week callbacks.** The sharpest lines in the original ("scored 0.50 for him in Week 10") need earlier
-  weeks' lineups and points. The pipeline only has the report week; adding an optional prior-weeks input would
-  unlock them.
+- **Prior-week callbacks: built** (history file, `src/history.js`, `src/stories.js`). Still to do: backfill the real
+  leagues' past weeks with the user, and verify the trade finder against a real Yahoo trade (none yet; the deadline
+  passed Nov 28).
 

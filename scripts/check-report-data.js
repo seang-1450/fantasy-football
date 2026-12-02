@@ -43,5 +43,8 @@ console.log("\nWaiver adds, to spot-check costs against what you know (costs are
 for (const a of data.waivers.allAdds ?? []) {
   console.log(`  ${a.team} | ${a.move} | ${a.cost}${a.weekPoints != null ? ` | ${a.weekPoints} pts (${a.status})` : ""}`);
 }
+const stories = data.stories ?? [];
+console.log(`\nHistory: weeks ${(data.history?.weeksAvailable ?? []).join(", ") || "none"}; ${stories.length} stor${stories.length === 1 ? "y" : "ies"}`);
+for (const st of stories.slice(0, 6)) console.log(`  [${st.type}] ${st.summary}`);
 console.log(`\nWarnings (${data.warnings.length}):`);
 for (const w of data.warnings) console.log(`  - ${w}`);
