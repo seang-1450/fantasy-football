@@ -94,13 +94,16 @@ The user wants these said out loud at the end of any session where they apply, n
   both leagues were backfilled on 2026-12-02 and Drawing Dead's week 12 is in its history; Buzzards Bay has no week 12
   yet. Files are `out/<slug>-history.json` (about 30 KB per league-week); the user keeps them. Still to do: verify the
   trade finder against a real Yahoo trade (none yet; the deadline passed Nov 28).
-- **Player skill revised on 2026-12-02, needs one live run in Chrome to confirm** (`skill/yahoo-fantasy-week-player-json/`).
+- **Player skill revised on 2026-12-02 and confirmed live** (`skill/yahoo-fantasy-week-player-json/`): the user reran it on
+  Buzzards Bay week 10 and got the same 180 players, scores, projections, stat lines and 12 bench totals as the verified
+  file; only four defense labels differed (city vs nickname: Green Bay/Packers, Minnesota/Vikings, San Francisco/49ers,
+  Tampa Bay/Buccaneers), which `src/points.js` resolves either way.
   A chat session had found its original method failed: the league `/matchup` page has no "View Matchup" links
   (the only `mid1`/`mid2` links are prev/next for the user's own game) and `/scoreboard?week=10` returns "document not
   found". The revision takes the pairings from the connector's `fantasy_get_matchups` (the team number at the end of
   each teamId is the `mid` value; the user confirmed `.../f1/244399/matchup?week=10&mid1=1&mid2=5` shows a past
   week), fetches each matchup page with an in-page `fetch` + `DOMParser` (the bench table is already in the HTML, no
   click), and checks every team's starters against the connector's official score. All 24 pairings used in the
-  2026-12-02 backfill were verified that way. Not testable from a cloud session (no Chrome): confirm the in-page
-  fetch and the parsed-table extraction on the first real run, and update the skill if Yahoo's markup differs.
+  2026-12-02 backfill were verified that way. Original failure for reference: the `/matchup` page has no "View Matchup"
+  links and `/scoreboard?week=10` returns "document not found".
 

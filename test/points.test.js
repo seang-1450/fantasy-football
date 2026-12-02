@@ -79,3 +79,13 @@ test("verify-points: no-reading zeros pass when totals agree, and fail when a nu
   assert.equal(bad.status, 1);
   assert.match(bad.stdout.toString(), /BAD/);
 });
+
+test("Yahoo labels the same defense differently between fetches: both forms resolve to the connector's player", () => {
+  // from a real rerun of Buzzards Bay week 10: city style on one fetch, nickname on another
+  const pairs = [["Green Bay", "Packers", "GB"], ["Minnesota", "Vikings", "MIN"], ["San Francisco", "49ers", "SF"], ["Tampa Bay", "Buccaneers", "TB"]];
+  for (const [city, nick, team] of pairs) {
+    const player = DEF(nick, team);
+    assert.equal(findPointsKey({ [city]: 5 }, player), city);
+    assert.equal(findPointsKey({ [nick]: 5 }, player), nick);
+  }
+});
