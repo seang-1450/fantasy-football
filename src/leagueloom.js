@@ -66,12 +66,12 @@ export function adaptLeagueLoom({ leagueInfo, standings, matchups, future = {}, 
   // checks (verify-points) are what prove that right. A player with no entry at all stays unknown (null).
   const entryFor = (p) => {
     const key = playerPoints ? findPointsKey(playerPoints, p, claimed) : undefined;
-    if (key === undefined) return { points: null, projected: null, statLine: null };
+    if (key === undefined) return { points: null, projected: null, statLine: null, injury: null, game: null };
     used.add(key);
     if (isCityKey(key, p)) claimed.add(key);
     const e = readEntry(playerPoints[key]);
     if (e.noReading) noReading.push(p.name);
-    return { points: e.points, projected: e.projected, statLine: e.statLine };
+    return { points: e.points, projected: e.projected, statLine: e.statLine, injury: e.injury, game: e.game };
   };
   const rosters = {};
   for (const m of matchups.matchups) {
@@ -115,8 +115,12 @@ export function adaptLeagueLoom({ leagueInfo, standings, matchups, future = {}, 
   seasonGames[week] = gamesOf(matchups);
 
   const schedule = {};
+  const futureProjections = {}; // { [week]: { [teamKey]: projectedPoints } }, used by the next-week preview
   for (const [w, json] of Object.entries(future)) {
     schedule[w] = json.matchups.map((m) => [m.home.teamId, m.away.teamId]);
+    futureProjections[w] = Object.fromEntries(json.matchups.flatMap((m) => [m.home, m.away]
+      .filter((t) => typeof t.projectedPoints === "number" && t.projectedPoints > 0)
+      .map((t) => [t.teamId, t.projectedPoints])));
   }
 
   // fantasy_get_transactions with a large limit drops `items` on older entries ("omittedFrom: transactions[].items"),
@@ -173,6 +177,7 @@ export function adaptLeagueLoom({ leagueInfo, standings, matchups, future = {}, 
     matchups: sbMatchups,
     rosters,
     schedule,
+    futureProjections,
     season: { games: seasonGames },
     standings: standings.standings
       .map((s) => ({

@@ -6,11 +6,16 @@
     "Touchdown Jesus 102.20 def. Punt Gods 94.01": "Example paragraph for the third matchup."
   },
   "playoffNote": "Example note: who has clinched, and the bubble team's odds with a win or a loss next week.",
+  "whatsAtStake": [
+    "<b>Game of the week:</b> example bullet: Fourth & Long (57.1% with a win, 23.9% with a loss) against Punt Gods (46.3% / 15.0%).",
+    "<b>The bubble:</b> example bullet: Touchdown Jesus holds seed 4; Fourth & Long must outscore them by 19.60 over the last two weeks."
+  ],
   "awards": {
     "teamOfTheWeek": "Example reason.",
     "playerOfTheWeek": "Example reason.",
     "dudOfTheWeek": "Example reason.",
-    "benchBlunder": "Example reason."
+    "benchBlunder": "Example reason.",
+    "lineupError": "Example: Drake Londonn started at WR with no stat line (-2.00); an average WR start (14.27) beats an 8.19 loss."
   },
   "aroundTheLeague": [
     "<b>Record:</b> example item for a record set this week.",

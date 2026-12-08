@@ -9,6 +9,34 @@ const pickPlayer = (p) => p && {
   ...(p.statLine ? { statLine: p.statLine } : {}),
 };
 
+// Yahoo injury tags that mean the player could not play.
+const OUT_TAGS = new Set(["O", "IR", "IR-R", "IR-NR", "NA", "SUSP", "PUP-R", "PUP-P", "NFI-R", "NFI-A", "COV"]);
+
+/**
+ * Starters who could not have scored: they finished at or below 0 with no stat line at all. The reason comes from
+ * the Yahoo game cell and injury tag when the points file has them ("bye", "out" with the tag, or "inactive" when
+ * his team played and he has no tag), else "no stats". `benchFix` is the best bench player who could have filled
+ * the slot. A player who played and scored 0 still has a stat line, so he is not listed.
+ */
+export function lineupErrors(players) {
+  const bench = players.filter((p) => p.selected === "BN");
+  return players
+    .filter((p) => isStarter(p) && typeof p.points === "number" && p.points <= 0 && !p.statLine)
+    .map((p) => {
+      const bye = /^bye$/i.test(p.game ?? "");
+      const reason = bye ? "bye" : OUT_TAGS.has(p.injury) ? "out" : p.game ? "inactive" : "no stats";
+      const fix = bench
+        .filter((b) => canFill(b, p.selected) && b.points > p.points)
+        .sort((a, b) => b.points - a.points)[0];
+      return {
+        slot: p.selected,
+        player: { ...pickPlayer(p), injury: p.injury ?? null, game: p.game ?? null },
+        reason,
+        benchFix: fix ? { ...pickPlayer(fix), gain: round2(fix.points - p.points) } : null,
+      };
+    });
+}
+
 /** Bench vs starters for one team's roster. */
 export function analyzeTeam(roster, rosterSlots) {
   const players = roster.players;
@@ -18,7 +46,7 @@ export function analyzeTeam(roster, rosterSlots) {
     // Player-level points unavailable (e.g. the data source only gives team totals).
     const basic = (p) => ({ slot: p.selected, name: p.name, position: p.position, nflTeam: p.nflTeam });
     return {
-      pointsAvailable: false, startersPoints: null, benchPoints: null, perfectScore: null,
+      pointsAvailable: false, lineupErrors: [], startersPoints: null, benchPoints: null, perfectScore: null,
       pointsLeftOnBench: null, benchOutscoredStarters: null, blunders: [], topStarters: [],
       perfectLineup: [], starters: starters.map(basic), bench: bench.map(basic),
     };
@@ -47,6 +75,7 @@ export function analyzeTeam(roster, rosterSlots) {
 
   return {
     pointsAvailable: true,
+    lineupErrors: lineupErrors(players),
     startersPoints,
     benchPoints,
     perfectScore: round2(perfect.score),

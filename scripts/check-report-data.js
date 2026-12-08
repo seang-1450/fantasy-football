@@ -57,6 +57,14 @@ if (season === undefined) {
   const set = rb ? Object.entries(rb).filter(([, v]) => v?.setThisWeek).map(([k, v]) => `${k} (${v.team}, ${v.value})`) : [];
   console.log(`  Records set or tied this week: ${set.join(", ") || "none"}`);
 }
+const errs = data.lineupErrors;
+if (errs === undefined) console.log("\nLineup errors: not in this file (built by an older version).");
+else {
+  console.log(`\nLineup errors (${errs.length})${errs.length ? ": write awards.lineupError and mention each in its matchup paragraph" : ""}`);
+  for (const e of errs) console.log(`  ${e.team}: ${e.player.name} (${e.slot}, ${e.reason}) ${e.result} by ${e.margin}; slot avg ${e.leagueAvgAtSlot}${e.avgStartFlipsResult ? " -> FLIPS RESULT" : ""}${e.benchFix ? `; bench fix ${e.benchFix.name} +${e.benchFix.gain}` : "; no bench fill-in"}`);
+}
+const nw = data.nextWeek;
+console.log(nw ? `Next week: Week ${nw.week}${nw.isFinalRegularWeek ? " (final regular week)" : ""}, ${nw.alive.length} teams alive; write whatsAtStake bullets` : "Next week: none (no What's at Stake section)");
 const stories = data.stories ?? [];
 console.log(`\nHistory: weeks ${(data.history?.weeksAvailable ?? []).join(", ") || "none"}; ${stories.length} stor${stories.length === 1 ? "y" : "ies"}`);
 for (const st of stories.slice(0, 6)) console.log(`  [${st.type}] ${st.summary}`);

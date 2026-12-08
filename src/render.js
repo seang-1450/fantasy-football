@@ -6,7 +6,9 @@
 //   "subhead": "one or two sentences",
 //   "matchups": { "<matchup headline exactly as in the data>": "paragraph" },
 //   "playoffNote": "who has clinched, and the bubble team's odds swing",
-//   "awards": { "teamOfTheWeek": "why", "playerOfTheWeek": "why", "dudOfTheWeek": "why", "benchBlunder": "why" },
+//   "awards": { "teamOfTheWeek": "why", "playerOfTheWeek": "why", "dudOfTheWeek": "why", "benchBlunder": "why",
+//               "lineupError": "why" },                // lineupError only when the data has lineupErrors
+//   "whatsAtStake": ["bullet", "..."],                // only when the data has nextWeek
 //   "aroundTheLeague": ["item", "..."],
 //   "waiverVerdicts": { "bestPickup": "verdict", ... },   // keys as in waivers.awards
 //   "waiverNote": "optional italic line, e.g. about waivers.droppedElsewhere"
@@ -93,6 +95,20 @@ export function buildHtml(report, commentary = {}) {
     if (!c.playoffNote) warnings.push("commentary has no playoffNote (clinched teams and the bubble)");
   }
 
+  // Next week: the games that matter (data) and what is at stake (commentary bullets).
+  const nw = r.nextWeek;
+  let stake = "";
+  if (nw) {
+    const bullets = c.whatsAtStake ?? [];
+    if (!bullets.length) warnings.push(`commentary has no whatsAtStake bullets for Week ${nw.week}`);
+    const live = nw.games.filter((g) => [g.home, g.away].some((s) => s?.status === "alive"));
+    const cell = (s) => s ? `<td class="l">${esc(s.team)}${s.seed ? ` <span class="mgr">(${s.seed})</span>` : ""}</td><td>${s.projected == null ? "" : s.projected.toFixed(2)}</td><td>${s.status === "alive" ? `${esc(s.ifWin)} / ${esc(s.ifLose)}` : esc(s.status)}</td>` : "<td></td><td></td><td></td>";
+    const table = live.length
+      ? `<table><tr><th class="l">Team</th><th>Proj</th><th>Odds if W / L</th><th class="l">Opponent</th><th>Proj</th><th>Odds if W / L</th></tr>${live.map((g) => `<tr>${cell(g.home)}${cell(g.away)}</tr>`).join("")}</table>`
+      : "";
+    stake = `<section><h2>Week ${nw.week}: What's at Stake${nw.isFinalRegularWeek ? " (final regular-season week)" : ""}</h2>${table}${bullets.length ? `<ul>${bullets.map((s) => `<li>${inline(s)}</li>`).join("")}</ul>` : ""}</section>`;
+  }
+
   // Weekly awards: winners from the data, "why" from the commentary; null awards are skipped.
   const aw = r.awards ?? {}, why = c.awards ?? {};
   const dud = dudRow(aw.dudsOfTheWeek);
@@ -101,6 +117,9 @@ export function buildHtml(report, commentary = {}) {
     aw.playerOfTheWeek && ["Player of the Week", `${aw.playerOfTheWeek.name} (${aw.playerOfTheWeek.team})`, "playerOfTheWeek"],
     dud && ["Dud of the Week", dud.winner, "dudOfTheWeek"],
     aw.benchBlunder && ["Bench Blunder", `${aw.benchBlunder.team}${aw.benchBlunder.manager ? ` (${aw.benchBlunder.manager})` : ""}`, "benchBlunder"],
+    r.lineupErrors?.length && ["Lineup Error", r.lineupErrors.length === 1
+      ? `${r.lineupErrors[0].player.name} (${r.lineupErrors[0].team})`
+      : r.lineupErrors.slice(0, 3).map((e) => `${e.player.name} (${e.team})`).join(", "), "lineupError"],
   ].filter(Boolean).map(([label, winner, k]) => `<tr><td class="l">${label}</td><td class="l">${esc(winner)}</td><td class="l w">${say(`awards.${k}`, why[k])}</td></tr>`).join("");
   const awards = awardRows ? `<section><h2>Weekly Awards</h2><table class="fixed"><colgroup><col style="width:19%"><col style="width:33%"><col style="width:48%"></colgroup><tr><th class="l">Award</th><th class="l">Winner</th><th class="l">Why</th></tr>${awardRows}</table></section>` : "";
 
@@ -129,6 +148,7 @@ ${matchups}
 ${r.statCorrectionsThrough ? `<p class="foot">Stats may change if Yahoo applies stat corrections through ${esc(r.statCorrectionsThrough)}.</p>` : ""}
 <div class="page2">
 ${playoff}
+${stake}
 ${awards}
 ${around}
 ${waiverSection}

@@ -52,10 +52,13 @@ sections; `projectedPoints` is used where present). Future weeks: `"final":false
 `{ "players": {...}, "benchTotals": {...} }`, or just the players map. Keys are a numeric Yahoo
 player id, or the exact name for defenses.
 ```json
-{"40901":{"points":23.70,"projected":9.77,"stats":"2 Rec TD, 87 Rec Yds, 6 Rec"},
- "Patriots":{"points":12,"projected":7.88,"stats":"2 Fum Rec, Pts Allow 7-13, 2 Sack"}}
+{"40901":{"points":23.70,"projected":9.77,"stats":"2 Rec TD, 87 Rec Yds, 6 Rec","status":null,"game":"Final W 27-9 vs Jax"},
+ "30346":{"points":0,"projected":3.77,"stats":null,"status":null,"game":"Final W 17-10 @ LAR"},
+ "Patriots":{"points":12,"projected":7.88,"stats":"2 Fum Rec, Pts Allow 7-13, 2 Sack","status":null,"game":"Final L 24-26 vs Buf"}}
 ```
-A bare number also works (`"40901": 23.7`). An entry with `points: null` is a player with no reading
+`status` (Yahoo's injury tag: "O", "Q", "IR", ...) and `game` (the game cell: "Bye" or "Final W 17-10 @ LAR") are
+optional; when present they give each lineup error its reason (bye, out, inactive), and without them the reason is
+"no stats". A bare number also works (`"40901": 23.7`). An entry with `points: null` is a player with no reading
 (bye week, inactive) and counts as 0; the verification totals confirm it. Defense keys may be the nickname
 (`"Bears"`), the city Yahoo sometimes shows (`"Chicago"`), or the full name (`"Chicago Bears"`), whichever
 form the connector uses: all 32 teams are mapped (`src/points.js`). For New York and Los Angeles a city key

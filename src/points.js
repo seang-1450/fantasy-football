@@ -65,9 +65,14 @@ export function findPointsKey(points, p, claimed = new Set()) {
 
 export const isCityKey = (key, p) => p.position === "DEF" && key === DEF_CITIES[defenseTeam(p)] && key !== p.name;
 
-/** Normalizes an entry (a number or { points, projected, stats }). `noReading` = present but empty (bye week etc). */
+/**
+ * Normalizes an entry (a number or { points, projected, stats, status, game }). `noReading` = present but empty
+ * (bye week etc). `status` is Yahoo's injury tag ("O", "Q", "IR", ...) and `game` the game cell ("Bye",
+ * "Final W 17-10 @ LAR"); both are optional and null when the points file predates them.
+ */
 export function readEntry(raw) {
   const o = typeof raw === "object" && raw !== null ? raw : { points: raw };
   const noReading = o.points === null || o.points === undefined;
-  return { points: noReading ? 0 : o.points, projected: o.projected ?? null, statLine: o.stats ?? null, noReading };
+  return { points: noReading ? 0 : o.points, projected: o.projected ?? null, statLine: o.stats ?? null,
+    injury: o.status ?? null, game: o.game ?? null, noReading };
 }

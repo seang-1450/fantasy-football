@@ -16,11 +16,11 @@ Claude writes the prose, and a script renders the PDF.
 | `scripts/check-report-data.js` | Summarizes a built data file (for writing the report elsewhere) |
 | `scripts/build-skill.js` | Bundles the claude.ai skills into `dist/` (`npm run build:skill`) |
 | `src/leagueloom.js`, `src/points.js` | Connector JSON and player points to the report's raw shape |
-| `src/lineup.js`, `src/analysis.js` | Perfect lineups, bench blunders, weekly awards, waiver-wire grades |
+| `src/lineup.js`, `src/analysis.js` | Perfect lineups, bench blunders, lineup errors, weekly awards, waiver-wire grades |
 | `src/playoffs.js` | Seeding and Monte Carlo playoff odds (seeded, reproducible) |
 | `src/season.js` | All-play records and luck, power rankings, projection card, season record book |
 | `src/history.js`, `src/stories.js` | Season history file, stories and past-week callbacks |
-| `src/report.js`, `src/render.js` | The report data file and prompt; the report's HTML page |
+| `src/report.js`, `src/render.js` | The report data file (incl. the next-week "What's at Stake" preview) and prompt; the report's HTML page |
 | `src/fetch.js`, `src/parse.js` | Yahoo Fantasy API JSON parsing (for when API access is approved; no live client yet) |
 | `config/leagues.json` | Per-league rules, divisions, playoff setup, power-ranking weights |
 | `fixtures/` | **Synthetic** sample data for tests and demos |

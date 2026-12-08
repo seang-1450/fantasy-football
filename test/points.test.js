@@ -25,8 +25,9 @@ test("defense lookup: nickname, city style, and a city key can only be used once
 });
 
 test("readEntry: a present entry with no points is a no-reading zero; numbers and objects both work", () => {
-  assert.deepEqual(readEntry({ points: null, projected: 0, stats: null }), { points: 0, projected: 0, statLine: null, noReading: true });
-  assert.deepEqual(readEntry(12.5), { points: 12.5, projected: null, statLine: null, noReading: false });
+  assert.deepEqual(readEntry({ points: null, projected: 0, stats: null }), { points: 0, projected: 0, statLine: null, injury: null, game: null, noReading: true });
+  assert.deepEqual(readEntry(12.5), { points: 12.5, projected: null, statLine: null, injury: null, game: null, noReading: false });
+  assert.deepEqual(readEntry({ points: 0, stats: null, status: "O", game: "Bye" }), { points: 0, projected: null, statLine: null, injury: "O", game: "Bye", noReading: false });
   assert.equal(readEntry({ points: 0, projected: 3 }).noReading, false); // a real 0 is not a missing reading
   assert.equal(readEntry(null).noReading, true);
 });

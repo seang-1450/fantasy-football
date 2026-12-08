@@ -1,6 +1,7 @@
 // Turns raw normalized league data into the weekly report data file (JSON) and the
 // paste-ready prompt. Every number in the final report comes from this file.
 import { analyzeTeam, waiverReport, weeklyAwards } from "./analysis.js";
+import { isStarter } from "./lineup.js";
 import { fmtPct, simulatePlayoffOdds } from "./playoffs.js";
 import { weeksIn } from "./history.js";
 import { findStories, playerLines } from "./stories.js";
@@ -191,6 +192,7 @@ export function buildReport(raw, config = {}, history = null) {
       lineup: a.pointsAvailable ? undefined : { starters: a.starters, bench: a.bench },
       topBlunders: a.blunders.slice(0, 3),
       topStarters: a.topStarters,
+      lineupErrors: a.lineupErrors,
     };
   };
   const matchupFacts = matchups
@@ -226,6 +228,112 @@ export function buildReport(raw, config = {}, history = null) {
     longestWinStreak: win ? { team: nameOf(win.x.key), streak: win.x.streak } : null,
     longestLosingStreak: loss ? { team: nameOf(loss.x.key), streak: loss.x.streak } : null,
   };
+
+  // Lineup errors: starters who could not score (bye, out, inactive), with what an average start at that slot
+  // (other teams' starters in the same slot this week, errors excluded) or the best bench fill-in would have changed.
+  const slotPoints = {};
+  for (const r of results) {
+    if (!r.analysis.pointsAvailable) continue;
+    const dead = new Set(r.analysis.lineupErrors.map((e) => e.player.name));
+    for (const p of r.roster.players) {
+      if (!isStarter(p) || dead.has(p.name)) continue;
+      (slotPoints[p.selected] ??= []).push(p.points);
+    }
+  }
+  const avg = (xs) => (xs?.length ? round2(xs.reduce((s, x) => s + x, 0) / xs.length) : null);
+  const resultOf = new Map();
+  for (const m of matchupFacts) {
+    if (m.tied) continue;
+    resultOf.set(m.winner.team, { result: "won", opponent: m.loser.team, margin: m.margin });
+    resultOf.set(m.loser.team, { result: "lost", opponent: m.winner.team, margin: m.margin });
+  }
+  const lineupErrorList = results.flatMap((r) => r.analysis.lineupErrors.map((e) => {
+    const res = resultOf.get(r.name) ?? { result: "tied", opponent: null, margin: 0 };
+    const leagueAvgAtSlot = avg(slotPoints[e.slot]);
+    const lost = res.result !== "won";
+    return {
+      team: r.name, manager: r.manager, ...e, ...res, leagueAvgAtSlot,
+      // true when an average start at that slot (or the bench fill-in) would have won the game this team lost
+      avgStartFlipsResult: lost && leagueAvgAtSlot != null ? leagueAvgAtSlot - e.player.points > res.margin : false,
+      benchFixFlipsResult: lost && e.benchFix ? e.benchFix.gain > res.margin : false,
+    };
+  })).sort((a, b) => (b.avgStartFlipsResult || b.benchFixFlipsResult) - (a.avgStartFlipsResult || a.benchFixFlipsResult)
+    || (b.result === "lost") - (a.result === "lost") || (b.player.projected ?? 0) - (a.player.projected ?? 0));
+
+  // Next week preview ("what's at stake"): the coming games with projections and each side's playoff odds if it wins
+  // or loses, who is locked and out, and the gaps the bubble teams must close. Only while regular-season weeks remain.
+  let nextWeek = null;
+  const nw = week + 1;
+  if (playoffPicture && schedule[nw] && nw <= lastWeek) {
+    const rowOf = new Map(playoffPicture.rows.map((x) => [x.key, x]));
+    const proj = raw.futureProjections?.[nw] ?? {};
+    const pctPts = (x) => (x == null ? null : x);
+    const side = (k) => {
+      const x = rowOf.get(k);
+      if (!x) return null;
+      return {
+        team: x.name, manager: x.manager, record: x.record, pointsFor: x.pointsFor,
+        seed: x.tier === "out" ? null : x.seed, tier: x.tier, status: x.status,
+        projected: proj[k] ?? null, makePlayoffs: x.makePlayoffsText, winDivision: x.winDivisionText,
+        ifWin: x.ifWinNextGameText, ifLose: x.ifLoseNextGameText,
+        swing: x.ifWinNextGame == null || x.ifLoseNextGame == null ? null : round2((pctPts(x.ifWinNextGame) - pctPts(x.ifLoseNextGame)) * 100),
+      };
+    };
+    const games = schedule[nw].map(([h, a]) => {
+      const home = side(h), away = side(a);
+      const projectedFavorite = home?.projected != null && away?.projected != null && home.projected !== away.projected
+        ? (home.projected > away.projected ? home.team : away.team) : null;
+      return { home, away, projectedFavorite, projectedGap: home?.projected != null && away?.projected != null ? round2(Math.abs(home.projected - away.projected)) : null,
+        stakes: Math.max(home?.swing ?? 0, away?.swing ?? 0) };
+    }).sort((x, y) => y.stakes - x.stakes);
+
+    const rows = playoffPicture.rows;
+    const winsOf = (x) => { const [w, l, t = 0] = x.record.split("-").map(Number); return w + t / 2; };
+    const byRule = (cfg.playoff.wildCardBy ?? cfg.wildCardBy) === "record" ? "record" : "points";
+    const lastSeed = rows.filter((x) => x.tier !== "out").at(-1);
+    const weeksLeft = lastWeek - week;
+    // Wild-card line: every wild-card holder not yet clinched against every live team below the line.
+    const wildCardRace = [];
+    for (const lead of rows.filter((x) => x.tier === "wildcard" && x.status !== "clinched")) {
+      for (const chase of rows.filter((x) => x.tier === "out" && x.status === "alive")) {
+        const pointsGap = round2(lead.pointsFor - chase.pointsFor);
+        wildCardRace.push({
+          leader: lead.name, leaderSeed: lead.seed, chaser: chase.name,
+          winsGap: winsOf(lead) - winsOf(chase), pointsGap,
+          // points rule: the chaser has to outscore the leader by more than the gap over the weeks left
+          chaserMustOutscoreBy: byRule === "points" && pointsGap >= 0 ? round2(pointsGap + 0.01) : null,
+        });
+      }
+    }
+    // Division races still open: the leader against every team that can still win the division.
+    const divisionRace = [];
+    for (const lead of rows.filter((x) => x.tier === "division" && x.winDivision < 1)) {
+      const div = teamByKey.get(lead.key)?.divisionId;
+      for (const chase of rows.filter((x) => x.key !== lead.key && x.winDivision > 0 && teamByKey.get(x.key)?.divisionId === div)) {
+        const sL = standingOf.get(lead.key), sC = standingOf.get(chase.key);
+        divisionRace.push({
+          leader: lead.name, chaser: chase.name, winsGap: winsOf(lead) - winsOf(chase),
+          pointsGap: round2(lead.pointsFor - chase.pointsFor),
+          leaderDivisionRecord: sL ? `${sL.divWins}-${sL.divLosses}${sL.divTies ? `-${sL.divTies}` : ""}` : null,
+          chaserDivisionRecord: sC ? `${sC.divWins}-${sC.divLosses}${sC.divTies ? `-${sC.divTies}` : ""}` : null,
+          chaserWinDivision: chase.winDivisionText,
+        });
+      }
+    }
+    nextWeek = {
+      week: nw,
+      isFinalRegularWeek: nw === lastWeek,
+      weeksLeft,
+      wildCardBy: byRule,
+      games,
+      clinched: rows.filter((x) => x.status === "clinched").map((x) => ({ team: x.name, seed: x.seed, tier: x.tier, winDivision: x.winDivisionText })),
+      eliminated: rows.filter((x) => x.status === "eliminated").map((x) => x.name),
+      alive: rows.filter((x) => x.status === "alive").map((x) => ({ team: x.name, seed: x.tier === "out" ? null : x.seed, makePlayoffs: x.makePlayoffsText, ifWin: x.ifWinNextGameText, ifLose: x.ifLoseNextGameText })),
+      lastSeed: lastSeed ? { team: lastSeed.name, seed: lastSeed.seed } : null,
+      wildCardRace: wildCardRace.sort((x, y) => Math.abs(x.pointsGap) - Math.abs(y.pointsGap)),
+      divisionRace,
+    };
+  }
 
   const awards = weeklyAwards(results);
   const waivers = waiverReport(transactions, results);
@@ -265,6 +373,8 @@ export function buildReport(raw, config = {}, history = null) {
     statCorrectionsThrough: statCorrectionsDate(matchups[0]?.weekEnd),
     matchups: matchupFacts,
     playoffPicture,
+    nextWeek,
+    lineupErrors: lineupErrorList,
     awards,
     waivers: { awards: waivers.awards, droppedElsewhere: waivers.droppedElsewhere, allAdds: waivers.adds },
     warnings,

@@ -29,7 +29,8 @@ Report week W = last finished week. For each league, with `<slug>` = `drawing-de
    `fantasy_get_matchups` for every week 1 .. W-1 (no players) -> `matchups-<w>.json` (season sections);
    `fantasy_get_matchups` for weeks W+1 .. last regular week (see config) -> `matchups-<w>.json`.
 2. Ask the user for the Chrome/screenshot data and save it in the same folder:
-   `player-points.json` ({playerId or name: {points, projected, stats}}), `bench-totals.json`
+   `player-points.json` ({playerId or name: {points, projected, stats, status, game}}; `status` is the injury tag and
+   `game` the game cell, e.g. "Bye", which explain lineup errors), `bench-totals.json`
    ({team name: bench total shown on the page}), `standings-extras.json`
    ({teamNumber: {streak, moves}}), `division-records.json` ({teamNumber: [W, L, T]}).
 3. Verify first. Stop and fix on any BAD line:
@@ -50,7 +51,8 @@ Report week W = last finished week. For each league, with `<slug>` = `drawing-de
   (game key 470 = 2026 NFL), not the `nfl` shorthand.
 - Waiver awards, perfect-lineup scores and odds rules are in `src/analysis.js`, `src/lineup.js`,
   `src/playoffs.js`. All-play/luck, power rankings (weights: `powerWeights` in the config), the projection card
-  and the season record book are in `src/season.js`; they need every week 1..W and switch off with a warning
+  and the season record book are in `src/season.js`; lineup errors (a starter at 0 with no stat line) are in
+  `src/analysis.js` and the next-week "What's at Stake" preview (`nextWeek`) in `src/report.js`. Season sections need every week 1..W and switch off with a warning
   naming any missing week. The perfect lineup is the true maximum (checked against exhaustive search);
   the reference PDF's few lower numbers were approximations.
 - Buzzards Bay tiebreakers start with head-to-head, which the odds simulation does not model.

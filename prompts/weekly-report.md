@@ -20,8 +20,10 @@ sans-serif font (Helvetica or Arial; Liberation Sans on Linux) throughout.
 lay out the PDF by hand: write only the prose into a commentary file and let the script build the tables
 from the data file. The commentary file is JSON:
 `{"subhead": "...", "matchups": {"<headline exactly as in the data>": "paragraph"}, "playoffNote": "...",
-"awards": {"teamOfTheWeek": "why", "playerOfTheWeek": "why", "dudOfTheWeek": "why", "benchBlunder": "why"},
-"aroundTheLeague": ["...", "..."], "waiverVerdicts": {"bestPickup": "...", ...}, "waiverNote": "..."}`.
+"awards": {"teamOfTheWeek": "why", "playerOfTheWeek": "why", "dudOfTheWeek": "why", "benchBlunder": "why",
+"lineupError": "why"}, "whatsAtStake": ["...", "..."], "aroundTheLeague": ["...", "..."],
+"waiverVerdicts": {"bestPickup": "...", ...}, "waiverNote": "..."}`. `lineupError` is needed only when the data has
+`lineupErrors`, and `whatsAtStake` only when it has `nextWeek`; the renderer warns when either is missing.
 Prose may use `<b>` and `<i>`. Award winners, the combined Dud of the Week row, every table and every note
 come from the data, so the commentary never restates them as a table. Then run
 `node scripts/render-pdf.js out/<league>-week-N.json --commentary <file>`, fix any warning it prints (a
@@ -49,11 +51,27 @@ missing paragraph or verdict), and look at every page. If page 1 overflows, shor
    (`status: "clinched"`) and the odds swing for the most interesting bubble team using
    `ifWinNextGameText` / `ifLoseNextGameText` ("B Savage: 94% with a Week 13 win, 64% with a loss").
    If `playoffPicture` is null, skip the table.
-2. **Weekly Awards** from `awards`: Team of the Week (`teamOfTheWeek`), Player of the Week
+2. **Week N+1: What's at Stake** (from `nextWeek`; skip when it is null, which it is once the regular season
+   is over). The renderer draws a table of the games where a live team plays (projections, odds if it wins / if it
+   loses); you write 3 to 5 bullets in `whatsAtStake`, each opening with a bold label, in this order:
+   - **Locked:** `nextWeek.clinched` (seeds, byes, any division still open via `winDivision`).
+   - **Game of the week:** the first entry of `nextWeek.games` (sorted by `stakes`, the biggest odds swing): both
+     teams' `ifWin` / `ifLose` and the projections.
+   - **The bubble:** the last seed (`nextWeek.lastSeed`) with its odds and the races in `nextWeek.wildCardRace`.
+     Under a points rule (`wildCardBy: "points"`) a chaser has to outscore the leader by `chaserMustOutscoreBy` over
+     the `weeksLeft` (one game when `isFinalRegularWeek`); under a record rule use `winsGap`, then `pointsGap` as the
+     tiebreak. Name only the closest two or three chasers.
+   - **Division races** from `nextWeek.divisionRace` when a division is still open (division records are there for the
+     tiebreak).
+   - **Out, or close enough:** `nextWeek.eliminated` plus live teams under about 1%.
+   Never compute a new number: every gap, projection and percentage is in `nextWeek`. Head-to-head tiebreakers are not
+   modeled, so don't claim one decides a race.
+3. **Weekly Awards** from `awards`: Team of the Week (`teamOfTheWeek`), Player of the Week
    (`playerOfTheWeek`), Dud of the Week (`dudsOfTheWeek` lists the top three misses; if two
    are on the same team, combine them into one row, e.g. "Josh Allen & Ja'Marr Chase: 5.54 combined on a
    42.58 projection"; otherwise show the top one or two), Bench Blunder
-   (`benchBlunder`). Columns: Award, Winner, Why (one punchy sentence from the data).
+   (`benchBlunder`), and Lineup Error when `lineupErrors` is not empty (the renderer adds the row; you write
+   `awards.lineupError`). Columns: Award, Winner, Why (one punchy sentence from the data).
    **Around the League**: a compact bullet list of 3 to 5 items from `recordBook` and `projections`,
    records set or tied this week (`setThisWeek: true`) first. Good items: a record set this week (with the
    previous holder from `tiedWith` if it was tied), a score's place in season history
@@ -62,12 +80,30 @@ missing paragraph or verdict), and look at every page. If page 1 overflows, shor
    (`projections.biggestUpset`), the best and worst teams against projection (`projections.best` /
    `worst`), the league average projected vs actual. One line each, numbers from the data. Place it where it
    fits: the bottom of page 2, or page 1 if the matchups leave room. Skip it if both sections are null.
-3. **Waiver Wire Report** from `waivers.awards`: Best Pickup, Best Bargain, Best Freebie,
+4. **Waiver Wire Report** from `waivers.awards`: Best Pickup, Best Bargain, Best Freebie,
    Right Call/Wrong Lineup (`rightCallWrongLineup`), Worst Pickup, Overpay of the Week.
    Columns: Award, Team, Move (`move`), Cost (`cost`), Wk Pts (`weekPoints` and `status`,
    e.g. "20.00 (started)"), Verdict (one sentence). **Omit any award that is null.** Optional
    italic note about `waivers.droppedElsewhere` (players dropped by one team who then scored
    for another).
+
+## Lineup errors (`lineupErrors`, and `winner.lineupErrors` / `loser.lineupErrors` per matchup)
+
+A starter who finished at 0 (or below) with no stat line at all: he could not have scored. `reason` is `bye`, `out`
+(his `player.injury` tag, e.g. "O" or "IR"), `inactive` (his NFL team played, `player.game` shows the result, and he
+has no tag: a healthy scratch or a late inactive) or `no stats` (an older points file without game info). Each entry
+has the `slot`, the `player` (with `projected`), `benchFix` (the best bench player who could have filled the slot,
+with his `gain`, or null when the bench had nobody), the game `result`, `opponent` and `margin`, and
+`leagueAvgAtSlot` (the average of every other started player in that slot this week). `avgStartFlipsResult` is true
+when an average start at that slot would have won a game the team lost; `benchFixFlipsResult` when the bench player
+would have. The list is sorted with result-flipping errors first.
+
+- Always mention a lineup error in that team's matchup paragraph, and make it the headline fact when a flip is true:
+  "started Harrison Butker, who didn't play (0.00), and lost by 4.68; the average started kicker scored 6.73".
+- Say what happened from `reason` only: "on a bye", "listed Out", "didn't play". Don't guess why he was inactive.
+- `benchFix: null` means there was no one on the bench for that slot; say so rather than implying a bench mistake.
+- These are separate from `topBlunders` (a benched player who outscored a starter). The perfect lineup only uses the
+  roster, so a dead slot with no bench fill-in does not show up in `pointsLeftOnBench`.
 
 ## What the matchup fields mean
 

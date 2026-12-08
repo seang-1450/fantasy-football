@@ -19,18 +19,19 @@ invent or "fix" a number.
   beside it) and the updated `out/<league>-history.json` for each league, tell them the warnings, and say to upload either file to a new chat with this
   skill and ask for the report.
 - **Writing only:** the user uploads `out/<league>-week-N.json` or `-prompt.md`, or says the data is already
-  built. Skip steps 1 to 5: no connector, no Yahoo pages, nothing to recompute. Copy `app/` as in step 0 and run
+  built. Skip steps 1 to 5: no connector, no Yahoo pages, nothing to recompute. Copy the skill folder as in step 0 and run
   `node scripts/check-report-data.js <file>` (without Node, read the JSON directly). It lists the matchups,
   whether player-level data is present, the null awards to skip, the waiver adds with their costs, and the
   warnings. Tell the user the warnings, check the file's week is the one they asked for, and compare the waiver
   costs with what they know (costs are the one part the score checks don't cover). Then go to step 6.
 
-The code lives in `app/` next to this file. The skill folder may be read-only, so work in a copy.
+The code lives in `app/` next to this file. The skill folder may be read-only, so work in a copy of the whole folder:
+the build reads `references/report-spec.md` (next to `app/`) to write the `-prompt.md` file.
 
 ## 0. Setup and self-test (do this first, it takes a minute)
 
 ```bash
-cp -r <this skill folder>/app /tmp/ffl && cd /tmp/ffl
+rm -rf /tmp/ffl-skill && cp -r <this skill folder> /tmp/ffl-skill && cd /tmp/ffl-skill/app
 node --version        # needs v20.6 or newer
 node scripts/report-leagueloom.js examples/leagueloom-a --league 470.l.100001 \
   --points examples/leagueloom-a/player-points.json
@@ -83,7 +84,8 @@ window for the report, so there is no need to filter them yourself.
 ## 3. Get the Yahoo page data
 
 The connector has no per-player points, projections, streaks, move counts or division records,
-and the report needs them.
+and the report needs them. The player skill also records each player's injury tag (`status`) and game cell
+(`game`, e.g. "Bye"), which the report uses to explain lineup errors (a starter who couldn't score).
 
 **Player points and bench totals.** If the user's `yahoo-fantasy-week-player-json` skill is
 available (it needs Claude in Chrome on their logged-in Yahoo tab), run it for each league and
@@ -175,7 +177,10 @@ trade shows up.
 
 ## 6. Write the report
 
-Follow `references/report-spec.md` for the layout, section list, field meanings and voice. Write the prose
+Follow `references/report-spec.md` for the layout, section list, field meanings and voice. Two sections depend on
+the data: a **Lineup Error** award row and a mention in the team's paragraph whenever `lineupErrors` is not empty
+(a starter who scored 0 with no stats: bye, out or inactive), and **Week N+1: What's at Stake** whenever `nextWeek`
+is set (every regular-season week but the last); write `awards.lineupError` and the `whatsAtStake` bullets for them. Write the prose
 into a commentary file (format in the spec, example in `examples/leagueloom-a/commentary.json`) and render:
 
 ```bash
@@ -186,8 +191,8 @@ It builds every table and note from the data file, in a sans-serif font, and pri
 missing paragraph, award reason or verdict. It uses Playwright's Chromium if the environment has it;
 otherwise it writes the `.html` (also written with `--html-only`) for another HTML-to-PDF tool. The
 essentials: page 1 has a title, a short italic subhead and one headline-plus-paragraph per
-matchup; page 2 has the playoff picture table (with All-Play, Luck and Power columns), weekly awards
-table, a short "Around the League" list from the record book and projection card, and the waiver wire
+matchup; page 2 has the playoff picture table (with All-Play, Luck and Power columns), the What's at Stake
+table and bullets, the weekly awards table, a short "Around the League" list from the record book and projection card, and the waiver wire
 table. Aim for 2 pages; a 3rd is fine if needed. Keep body text at 11pt or more and cut words before shrinking type. Every
 number comes from the data file, and null awards are skipped, not filled in. Produce a real
 PDF with whatever PDF tooling the environment has (reportlab, or HTML to PDF), check
@@ -201,6 +206,9 @@ a little higher than numbers done by hand.
 
 - Buzzards Bay's tiebreakers start with head-to-head record, which the odds simulation does not
   model, so very close ties can differ from Yahoo's. The script's warning says so.
+- Lineup errors are found from points and stat lines: a starter at 0 with no stat line. A kicker who played but
+  missed every kick would also show a blank line and be listed as "inactive"; check the game before saying he
+  didn't play.
 - A player with Yahoo "IR" status on the bench can't start in a league without IR slots, but the
   perfect lineup does not exclude them yet. Mention it if one scored.
 - Streaks and move counts are as of when the standings were captured.

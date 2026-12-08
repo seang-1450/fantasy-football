@@ -92,6 +92,9 @@ const report = buildReport(raw, config, history);
 report.warnings.push(...pageWarnings);
 const base = path.join(root, "out", `${slug}-week-${report.week}`);
 writeFileSync(`${base}.json`, JSON.stringify(report, null, 2) + "\n");
-writeFileSync(`${base}-prompt.md`, buildPrompt(readFileSync(path.join(root, "prompts", "weekly-report.md"), "utf8"), report));
+// The report spec is prompts/weekly-report.md in the repo; in the installed skill it is references/report-spec.md next to app/.
+const specPath = [path.join(root, "prompts", "weekly-report.md"), path.join(root, "..", "references", "report-spec.md")].find(existsSync);
+if (!specPath) throw new Error("report spec not found: prompts/weekly-report.md or ../references/report-spec.md");
+writeFileSync(`${base}-prompt.md`, buildPrompt(readFileSync(specPath, "utf8"), report));
 console.log(`${report.league.name}, week ${report.week}\n  data:   out/${slug}-week-${report.week}.json\n  prompt: out/${slug}-week-${report.week}-prompt.md\n${historyNote}`);
 for (const w of report.warnings) console.log(`  warning: ${w}`);

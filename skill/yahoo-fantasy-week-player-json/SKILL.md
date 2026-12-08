@@ -39,6 +39,12 @@ In a parsed document use `textContent` (collapse whitespace), not `innerText`.
 - Numbers parsed as numbers; replace the unicode minus with `-`. A cell with no number (a dash for a bye week or an
   inactive player) or an unreadable value gives `null`.
 - Stat line: cell text with whitespace collapsed, exactly as shown. A blank stat line gives `null`.
+- Injury tag (`status`): the first `span` in the player cell whose text is exactly one of O, Q, D, IR, IR-R, IR-NR, NA,
+  SUSP, PUP-R, PUP-P, NFI-R, NFI-A, DTD, COV. Otherwise `null`. Don't use the `Pstart-sm` class alone: Yahoo also puts
+  "Player Note" text in it.
+- Game (`game`): the text of the player cell's `a.F-reset` link plus its next sibling (the opponent), whitespace
+  collapsed, e.g. "Final W 17-10 @ LAR". If there is no such link and the cell says "Bye", use "Bye". Otherwise `null`.
+  The weekly report uses `status` and `game` to explain a starter who scored 0 with no stats (bye, out or inactive).
 - Bench total: the last row of `#statTable2`; left team points in cell 3, right team points in cell 7.
 - Team names: the two bold team names in the matchup header (left team first). They must match the connector's names
   for that `mid1` / `mid2`; if they don't, the pairing is wrong, so stop and say which.
@@ -60,7 +66,8 @@ Return ONLY this JSON, then a short note. Nothing else.
 
 ```
 {
-  "players": { "40901": { "points": 23.70, "projected": 9.77, "stats": "2 Rec TD, 87 Rec Yds, 6 Rec" } },
+  "players": { "40901": { "points": 23.70, "projected": 9.77, "stats": "2 Rec TD, 87 Rec Yds, 6 Rec",
+                           "status": null, "game": "Final W 27-9 vs Jax" } },
   "benchTotals": { "<Team name>": 41.74 }
 }
 ```
@@ -68,7 +75,9 @@ Return ONLY this JSON, then a short note. Nothing else.
 - Numbers, not strings; minus sign for negative scores; keys sorted with numeric ids first, then defense names.
 - Don't guess. A `null` means the cell had no number or was unreadable.
 - The note says: how many of the teams matched their official scores (step 4) and which didn't; how many players
-  had `points: null` (expected for bye-week and inactive players); players with `stats: null`; and anything else odd.
+  had `points: null` (expected for bye-week and inactive players); players with `stats: null`; any **starter** with
+  0 points and `stats: null` whose `game` is not "Bye" (an inactive or out starter: name him and his team); and
+  anything else odd.
 
 ## Notes
 - This replaces reading "View Matchup" links on the matchup page, which isn't there.
